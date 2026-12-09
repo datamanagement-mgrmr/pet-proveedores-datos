@@ -38,20 +38,20 @@ Rutina de publicación: editar maestros → (si cambió app.R o H4) *Source* de 
 
 - Referencia Parte 2 desde el indicators master; H2 `datos_calculados` (columnas: species, indicator, area, analysis, dispersion_type, baseline_years, P10–P75, años `observado;dispersión;predicho` con 2 decimales, significance_p, Estimated_initial_value, Estimated_final_value, Net_percent_range, data_owner, data_owner_website, contact_name, contact_email, description, downloadable). Columnas GAMM se mantienen vacías. Pero se debe reemplazar esta plantilla por la nueva versión donde se corrigieron errores. Ella te lo brindará.
 - App y código de ejemplo: sin correo en texto público/PDF; unidad escrita por el proveedor y eje Y desde el catálogo (`eje_y_es`); "réplicas" (sin "independientes"); asteriscos \* (Herramienta 1) y \*\* (acordado con MigraMar) en el paso 3.
-- **Línea base automática (app.R, 9 dic, con commit; falta publicar):**
+- **Línea base automática (app.R, 9 dic, con commit; ya la publicó):**
   - El proveedor marca la duración (5 o 10 años). La app elige los años: 5 años = primeros 5 años con ≥ 20 réplicas dentro de un rango de 10 años; 10 años = primeros 10 años con valor anual dentro de un rango de 20 años. Valor directo: basta con 1 valor por año.
   - Si no se cumple: "Aún no se calcula el AVP"; igual entrega CSV y PDF con valores anuales (P10–P75 y `baseline_years` vacíos, puntos grises, línea base "aún no definida").
   - Aviso informativo por años posteriores al inicio de la línea base, fuera de ella, con \< 20 réplicas.
   - `baseline_years` = rango "año inicial-año final"; los años exactos van en `description` ("Años de línea base: …") y en el PDF.
-- Documentos internos en Word (fuera del repo): *Guía interna para mantener el Kit* y *Anexo · Cómo funciona la aplicación Shiny (app.R)*.
+- Documentos internos en Word (fuera del repo): *Guía interna para mantener el Kit* y *Anexo · Cómo funciona la aplicación Shiny (app.R)*. Potencialmente se podría agregar a carpet de mantenimiento del repositorio.
 
 ## 5. Próximo gran paso: armonizar con la nueva H2 y el nuevo H4
 
-La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y **nuevos catálogos de vocabulario** (las áreas ahora tienen país y tipo de área). Revisar las diferencias y ajustar todo lo afectado:
+La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y **nuevos catálogos de vocabulario** (las áreas ahora tienen país y tipo de área, más otras correcciones). Revisar las diferencias y ajustar todo lo afectado:
 
 1.  `descargas/H2_plantillas-datos.xlsx` y `descargas/H4_catalogo-vocabulario.xlsx`: reemplazar por las versiones nuevas (mismos nombres).
 2.  `descargas/app.R`: lectura del catálogo (hojas y columnas por nombre: `especie_id`, `indicador_id`, `area_id`, `dispersion_id`, `analisis_id`), tabla final (sección `# IV`) según las columnas nuevas, textos.
-3.  `codigo-ejemplo/…sinGAMM.qmd`: mismos cambios que la app, **incluida la línea base automática** (aún tiene la lógica anterior de 15 réplicas y extensión a 10 años).
+3.  `codigo-ejemplo/…sinGAMM.qmd`: mismos cambios que la app, **incluida la línea base automática** (aún tiene la lógica anterior de 15 réplicas y extensión a 10 años). Incluso se debe crear un nuevo set de datos ficticios.
 4.  `referencia.qmd` (Parte 1 §2 línea base y réplicas; Parte 2 si cambian códigos/columnas) y `manual.qmd` (pasos, figuras 2 y 3, línea base automática).
 5.  H2 `diccionario_calculados`:
     - `baseline_years`: "Rango de la línea base, del primer al último año (año inicial-año final). La línea base tiene 5 o 10 años efectivos según el indicador (Herramienta 1). Si hubo años sin datos o excluidos, el rango puede abarcar más años que los efectivos: por ejemplo, 2018-2023 con 5 años efectivos (sin 2020). Los años exactos se detallan en la columna `description`." Ejemplo `2018-2023`; vacío si aún no hay línea base.
@@ -68,8 +68,10 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 4.  **Áreas por país y tipo:** en el paso 3, filtrar el área por país y tipo de área (columnas nuevas del H4).
 5.  **(No prioritario) Filtros opcionales de datos:** filtrar especie, fechas o sitios dentro de un archivo, con advertencias sobre sitios y épocas centinela acordados con MigraMar y sobre datos bien depurados (una errata hace que el filtro omita datos).
 6.  Opcional: los cuadros P10–P75 del paso 4 muestran "NA" cuando aún no hay AVP.
+7.  Actualizar las imágenes y la pptx según todos los demás cambios.
+8.  Actualizar el manual y cualquier otro texto afectado por los cambios.
 
-## 7. Otros pendientes
+## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
 - H4: área duplicada `patrimonio_mundial_parc_national_l_ile_cocos`; RTY-02 sin id; 11 áreas 12NM sin `label_en` (revisar si el H4 nuevo lo resolvió).
 - Manual y Términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
