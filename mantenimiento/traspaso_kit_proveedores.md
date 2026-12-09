@@ -20,9 +20,10 @@ Kit para proveedores de datos del Plan Regional de Monitoreo de Especies Priorit
 | `codigo-ejemplo/` | `.qmd` del código de ejemplo; `quarto render codigo-ejemplo` deja el HTML en `descargas` | Maestro |
 | `word/` | Genera los Word del Manual y H1 en `descargas` (`quarto render word`) | Configuración |
 | `mantenimiento/actualizar_app.R` | Copia `descargas/app.R` + H4 a `app/` y exporta `app-web/` con Shinylive | Configuración |
+| `mantenimiento/` (documentación) | Este traspaso, `guia_interna_mantener_kit.docx` (Guía interna) y `anexo_app_shiny.docx` (Anexo de la app). Se actualizan junto con los cambios | Interno (el repo es público) |
 | `app/`, `app-web/`, `docs/` | Generados: no se editan | Generado |
 
-Rutina de publicación: editar maestros → (si cambió app.R o H4) *Source* de `mantenimiento/actualizar_app.R` → `/c/quarto/bin/quarto.exe render word` / `render codigo-ejemplo` según aplique → `/c/quarto/bin/quarto.exe render` → revisar `docs/index.html` → Commit y Push en GitHub Desktop → verificar en incógnito.
+Rutina de publicación: editar maestros y hacer un commit por tema (los commits no publican; se pueden acumular) → antes de publicar: (si cambió app.R o H4) *Source* de `mantenimiento/actualizar_app.R` → `/c/quarto/bin/quarto.exe render word` / `render codigo-ejemplo` según aplique → `/c/quarto/bin/quarto.exe render` → revisar `docs/index.html` → commit de lo generado y Push en GitHub Desktop → verificar en incógnito. No hacer Push de un cambio a medias (ej. H4 nuevo sin la app que lo lee).
 
 ## 3. Cómo trabajar con la usuaria (importante)
 
@@ -43,7 +44,12 @@ Rutina de publicación: editar maestros → (si cambió app.R o H4) *Source* de 
   - Si no se cumple: "Aún no se calcula el AVP"; igual entrega CSV y PDF con valores anuales (P10–P75 y `baseline_years` vacíos, puntos grises, línea base "aún no definida").
   - Aviso informativo por años posteriores al inicio de la línea base, fuera de ella, con \< 20 réplicas.
   - `baseline_years` = rango "año inicial-año final"; los años exactos van en `description` ("Años de línea base: …") y en el PDF.
-- Documentos internos en Word (fuera del repo): *Guía interna para mantener el Kit* y *Anexo · Cómo funciona la aplicación Shiny (app.R)*. Potencialmente se podría agregar a carpet de mantenimiento del repositorio.
+- Documentos internos en Word, ahora en `mantenimiento/`: *Guía interna* (actualizada el 9 dic: commit antes de generar; render solo antes del Push) y *Anexo de la app* (aún describe la app anterior).
+- **H2 y H4 nuevos (9 dic, commit hecho, sin Push):**
+  - H4: hojas de la plataforma `species`, `indicator`, `area`, `dispersion_type`, `analysis`, `model` (columna `id` en todas) + hoja propia del Kit `indicator_species` (`codigo_corto`, `species`, `indicator`, `nota`; viene del indicators master vía el H4 anterior) + `readme`. Se quitaron espacios sobrantes (incluidos los ids `etp` y `monte_submarino_paramount`).
+  - H2: hojas `readme_crudos`, `data_crudos`, `readme_calculados`, `data_calculados`. Crudos en inglés (`area`, `date`, `day`, `month`, `year`, `value`, `effort_1`, `effort_2`), sin columnas del proveedor. Calculados: columnas nuevas `model`, `significance_p_model`, `estimated_initial_value`, `estimated_final_value`, `net_change_percent`; `analysis` = códigos unidos con `&` sin espacios (`observado&predicho_por_modelo`); p < 0.001 se escribe `<0.001`.
+  - **`downloadable` se eliminó** de la plantilla (la usuaria la llena a mano para la plataforma): la app y el código no deben escribirla.
+  - Las descripciones de `readme_calculados` son neutras (no dicen "se escribe a mano"): alguien podría preparar el archivo con otro código.
 
 ## 5. Próximo gran paso: armonizar con la nueva H2 y el nuevo H4
 
@@ -73,7 +79,11 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 
 ## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
-- H4: área duplicada `patrimonio_mundial_parc_national_l_ile_cocos`; RTY-02 sin id; 11 áreas 12NM sin `label_en` (revisar si el H4 nuevo lo resolvió).
+- **Indicadores y especies nuevos del catálogo** (`giant_manta`, `sailfish` y 9 indicadores de `indicator` sin renglón en `indicator_species`): aún no están en el indicators master ni tienen parámetros. No van en la Referencia por ahora; cuando se definan, agregar su `codigo_corto` en `indicator_species` y su fila en la Parte 2.
+- RTY-02 corresponde a `effective_population_size_based_on_genetics`, pero se deja sin id en `indicator_species` porque por ahora no es relevante.
+- Avisar a los ingenieros de la plataforma que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios (en el H4 del Kit ya se quitaron).
+- Guía interna: la Fig. 2 (recorrido de un cambio) puede mostrar el orden viejo (generar antes del commit); revisar la imagen.
+- ~~H4: área duplicada, 11 áreas 12NM sin `label_en`~~: resuelto en el H4 nuevo.
 - Manual y Términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
 - Presentación (`descargas/presentacion-kit.pptx` y su PDF): revisar contra los cambios.
 - Guía interna y Anexo de la app: actualizar con la línea base automática y los cambios de funcionalidad; añadir el flujo de Releases para versiones oficiales.
