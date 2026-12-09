@@ -1,0 +1,78 @@
+# Traspaso · Kit de herramientas para proveedores de datos (MigraMar)
+
+Actualizado: 9 de diciembre de 2026. Documento para retomar el trabajo en una nueva cuenta de Claude.
+
+## 1. Qué es el proyecto
+
+Kit para proveedores de datos del Plan Regional de Monitoreo de Especies Prioritarias del PET (MigraMar / CMAR). Los proveedores calculan sus indicadores anuales y la evaluación AVP (Ámbito de Variación Permisible) y entregan un CSV para la plataforma Marine Manager (Global Fishing Watch).
+
+- **Sitio (Quarto book en GitHub Pages):** https://datamanagement-mgrmr.github.io/pet-proveedores-datos/
+- **Repositorio (público):** github.com/datamanagement-mgrmr/pet-proveedores-datos
+- **Copia local:** `C:\GitHub\pet-proveedores-datos` (fuente única y oficial; OneDrive `data_protocols-development` solo para archivo histórico y material interno).
+- **Herramientas:** H1 Referencia metodológica (`referencia.qmd`) · H2 Plantillas de datos (`descargas/H2_plantillas-datos.xlsx`) · H3 App Shiny (`descargas/app.R`, publicada con Shinylive) + código de R de ejemplo (`codigo-ejemplo/codigo-R_calculo-indicadores-sinGAMM.qmd`) · H4 Catálogo de vocabulario (`descargas/H4_catalogo-vocabulario.xlsx`). Además el Manual (`manual.qmd`).
+
+## 2. Estructura del repositorio (ver README.md)
+
+| Carpeta o archivo | Qué es | Tipo |
+|------------------------|------------------------|------------------------|
+| `index.qmd`, `manual.qmd`, `referencia.qmd`, `herramientas.qmd` | Páginas del sitio | Maestro |
+| `descargas/` | H2, H4, `app.R`, CSV de ejemplo, presentación (maestros) + Word del Manual y H1 y HTML del código (generados) | Maestro + generado |
+| `codigo-ejemplo/` | `.qmd` del código de ejemplo; `quarto render codigo-ejemplo` deja el HTML en `descargas` | Maestro |
+| `word/` | Genera los Word del Manual y H1 en `descargas` (`quarto render word`) | Configuración |
+| `mantenimiento/actualizar_app.R` | Copia `descargas/app.R` + H4 a `app/` y exporta `app-web/` con Shinylive | Configuración |
+| `app/`, `app-web/`, `docs/` | Generados: no se editan | Generado |
+
+Rutina de publicación: editar maestros → (si cambió app.R o H4) *Source* de `mantenimiento/actualizar_app.R` → `/c/quarto/bin/quarto.exe render word` / `render codigo-ejemplo` según aplique → `/c/quarto/bin/quarto.exe render` → revisar `docs/index.html` → Commit y Push en GitHub Desktop → verificar en incógnito.
+
+## 3. Cómo trabajar con la usuaria (importante)
+
+- Está aprendiendo GitHub, Quarto y Shiny a la vez: explicaciones breves, en español, pasos concretos.
+- **Cambios mínimos** al código, respetando el trabajo del equipo. Ir **por partes** (ella hace un commit por tema en GitHub Desktop).
+- Dos modos: (a) Claude da instrucciones línea por línea (número de línea + texto exacto a reemplazar; ordenadas de abajo hacia arriba para que los números no se muevan) y ella edita; o (b) ella pide explícitamente que Claude edite el archivo directo. **No editar sin que lo pida; ante la duda, confirmar primero.**
+- Al editar `app.R` directo: conservar finales de línea **CRLF**, editar siempre `descargas/app.R` (nunca `app/`), y probar antes de entregar (en la nube: `apt-get install r-base-core r-cran-shiny r-cran-bslib r-cran-readxl r-cran-dplyr r-cran-tidyr r-cran-ggplot2`, correr la app con `shiny::runApp` y Playwright con el CSV de ejemplo; descargar CSV y PDF).
+- Quarto se corre como `/c/quarto/bin/quarto.exe` (el Quarto de RStudio falla por una tilde en la ruta del usuario).
+- **Repositorio público:** nunca subir datos de monitoreo, contraseñas ni datos personales. `contact_email` se guarda en el CSV solo para uso interno: no va en `description` ni en el PDF.
+- Recargar el sitio con Ctrl + Shift + R o en incógnito (el navegador guarda versiones viejas).
+
+## 4. Estado actual (hecho)
+
+- Referencia Parte 2 desde el indicators master; H2 `datos_calculados` (columnas: species, indicator, area, analysis, dispersion_type, baseline_years, P10–P75, años `observado;dispersión;predicho` con 2 decimales, significance_p, Estimated_initial_value, Estimated_final_value, Net_percent_range, data_owner, data_owner_website, contact_name, contact_email, description, downloadable). Columnas GAMM se mantienen vacías. Pero se debe reemplazar esta plantilla por la nueva versión donde se corrigieron errores. Ella te lo brindará.
+- App y código de ejemplo: sin correo en texto público/PDF; unidad escrita por el proveedor y eje Y desde el catálogo (`eje_y_es`); "réplicas" (sin "independientes"); asteriscos \* (Herramienta 1) y \*\* (acordado con MigraMar) en el paso 3.
+- **Línea base automática (app.R, 9 dic, con commit; falta publicar):**
+  - El proveedor marca la duración (5 o 10 años). La app elige los años: 5 años = primeros 5 años con ≥ 20 réplicas dentro de un rango de 10 años; 10 años = primeros 10 años con valor anual dentro de un rango de 20 años. Valor directo: basta con 1 valor por año.
+  - Si no se cumple: "Aún no se calcula el AVP"; igual entrega CSV y PDF con valores anuales (P10–P75 y `baseline_years` vacíos, puntos grises, línea base "aún no definida").
+  - Aviso informativo por años posteriores al inicio de la línea base, fuera de ella, con \< 20 réplicas.
+  - `baseline_years` = rango "año inicial-año final"; los años exactos van en `description` ("Años de línea base: …") y en el PDF.
+- Documentos internos en Word (fuera del repo): *Guía interna para mantener el Kit* y *Anexo · Cómo funciona la aplicación Shiny (app.R)*.
+
+## 5. Próximo gran paso: armonizar con la nueva H2 y el nuevo H4
+
+La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y **nuevos catálogos de vocabulario** (las áreas ahora tienen país y tipo de área). Revisar las diferencias y ajustar todo lo afectado:
+
+1.  `descargas/H2_plantillas-datos.xlsx` y `descargas/H4_catalogo-vocabulario.xlsx`: reemplazar por las versiones nuevas (mismos nombres).
+2.  `descargas/app.R`: lectura del catálogo (hojas y columnas por nombre: `especie_id`, `indicador_id`, `area_id`, `dispersion_id`, `analisis_id`), tabla final (sección `# IV`) según las columnas nuevas, textos.
+3.  `codigo-ejemplo/…sinGAMM.qmd`: mismos cambios que la app, **incluida la línea base automática** (aún tiene la lógica anterior de 15 réplicas y extensión a 10 años).
+4.  `referencia.qmd` (Parte 1 §2 línea base y réplicas; Parte 2 si cambian códigos/columnas) y `manual.qmd` (pasos, figuras 2 y 3, línea base automática).
+5.  H2 `diccionario_calculados`:
+    - `baseline_years`: "Rango de la línea base, del primer al último año (año inicial-año final). La línea base tiene 5 o 10 años efectivos según el indicador (Herramienta 1). Si hubo años sin datos o excluidos, el rango puede abarcar más años que los efectivos: por ejemplo, 2018-2023 con 5 años efectivos (sin 2020). Los años exactos se detallan en la columna `description`." Ejemplo `2018-2023`; vacío si aún no hay línea base.
+    - Ejemplo de `description`: incluir "Años de línea base: 2018, 2019, 2021, 2022, 2023."
+    - Revisar en la versión nueva: decía "redondeados a 3 decimales" (son 2), "valoeres" y un espacio faltante antes de "Los".
+6.  CSV de ejemplo (`descargas/ejemplo_ficticio_SLE-01_cocos_island.csv`): con la regla de 20 ya no calcula AVP con 5 años (≈ 8–14 réplicas por año). Darle ≥ 20 réplicas en al menos 5 años; área válida del catálogo nuevo.
+7.  Publicar: `actualizar_app.R`, `render word`, `render codigo-ejemplo`, `render`, Commit y Push.
+
+## 6. Cambios de funcionalidad pendientes (app y código de ejemplo)
+
+1.  **Reglas del indicador automáticas:** al elegir el indicador, el estadístico anual, el tipo de interpretación (A/B) y la duración de la línea base (5/10) se fijan según la Herramienta 1. Requiere columnas en H4 `indicador_id` (del indicators master: `estadistico_anual`, `tipo_interpretacion`, `linea_base_anios`); verificar si el H4 nuevo ya las trae. Nota: SLE-07, RTY-06 y CMA-06 son "Valor directo" con dispersión "Desviación estándar": es intencional, no cambiar.
+2.  **Datos del proveedor escritos a mano:** institución, página web, punto de contacto y correo como casillas; quitar la opción de tomarlos de columnas del archivo.
+3.  **Fecha en la sección de columnas:** el proveedor indica sus columnas de día, mes y año; explicar que su archivo original debe tenerlas así; la app/código las une en una "fecha". *Por confirmar con la usuaria:* ¿siempre tres columnas separadas o puede haber una sola columna de fecha? ¿Para qué se usa la fecha además del año (el valor anual hoy sale solo del año)?
+4.  **Áreas por país y tipo:** en el paso 3, filtrar el área por país y tipo de área (columnas nuevas del H4).
+5.  **(No prioritario) Filtros opcionales de datos:** filtrar especie, fechas o sitios dentro de un archivo, con advertencias sobre sitios y épocas centinela acordados con MigraMar y sobre datos bien depurados (una errata hace que el filtro omita datos).
+6.  Opcional: los cuadros P10–P75 del paso 4 muestran "NA" cuando aún no hay AVP.
+
+## 7. Otros pendientes
+
+- H4: área duplicada `patrimonio_mundial_parc_national_l_ile_cocos`; RTY-02 sin id; 11 áreas 12NM sin `label_en` (revisar si el H4 nuevo lo resolvió).
+- Manual y Términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
+- Presentación (`descargas/presentacion-kit.pptx` y su PDF): revisar contra los cambios.
+- Guía interna y Anexo de la app: actualizar con la línea base automática y los cambios de funcionalidad; añadir el flujo de Releases para versiones oficiales.
+- Optimización del código (más adelante): posible archivo de funciones compartidas entre app y código de ejemplo.

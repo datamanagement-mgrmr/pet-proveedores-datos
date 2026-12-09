@@ -128,43 +128,54 @@ calcular_indicador <- function(df_crudo, cfg) {
   aviso("ok", paste0("Años con datos: ", min(anios_unicos), " a ", max(anios_unicos),
                      " (", length(anios_unicos), " años)."))
 
-  # III.A Validación de la línea base (ampliación automática 5 -> 10 años)
-  anio_inicio_base <- cfg$base_inicio; anio_final_base <- cfg$base_fin
-  df_linea_base <- df_crudo %>% filter(Anio >= anio_inicio_base & Anio <= anio_final_base)
-  if (nrow(df_linea_base) == 0)
-    return(fallar(paste0("No hay datos en la línea base definida (", anio_inicio_base, "-", anio_final_base, ").")))
-  anios_linea_base   <- n_distinct(df_linea_base$Anio)
-  total_eventos_base <- nrow(df_linea_base)
-
-  if (anios_linea_base < 5) {
-    return(fallar(paste0("La línea base tiene datos en solo ", anios_linea_base,
-                         " año(s). Se requieren al menos 5 años para calcular el AVP.")))
-  } else if (total_eventos_base < 15 && cfg$tipo_metrica != "valor_directo") {
-    anio_final_original <- anio_final_base
-    anio_final_base <- min(anio_inicio_base + 9, max(df_crudo$Anio))
-    df_linea_base <- df_crudo %>% filter(Anio >= anio_inicio_base & Anio <= anio_final_base)
-    total_eventos_base <- nrow(df_linea_base)
-    aviso("aviso", paste0("Reajuste automático de la línea base: el periodo ", anio_inicio_base, "-",
-                          anio_final_original, " tenía menos de 15 réplicas independientes. Nueva línea base: ",
-                          anio_inicio_base, "-", anio_final_base, "."))
-  } else {
-    aviso("ok", paste0("Línea base válida (", anio_inicio_base, "-", anio_final_base, "): ",
-                       total_eventos_base, " réplicas independientes acumuladas."))
+  # III.A Línea base automática (Herramienta 1)
+  # · Línea base de 5 años: los primeros 5 años con ≥ 20 réplicas, dentro de un rango de 10 años.
+  # · Línea base de 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.
+  # · Valor directo (un valor por año): basta con que el año tenga valor.
+  # Si no se cumple, se reportan solo los valores anuales, sin AVP (avp_ok = FALSE).
+  n_anios_base <- cfg$anios_base
+  min_replicas <- if (n_anios_base == 5 && cfg$tipo_metrica != "valor_directo") 20 else 1
+  rango_max    <- if (n_anios_base == 5) 10 else 20
+  eventos_por_anio <- df_crudo %>% count(Anio, name = "n_eventos")
+  anios_validos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
+  anios_base <- integer(0)
+  for (a in anios_validos) {   # recorre los años en orden hasta encontrar un rango que cumpla
+    candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
+    if (length(candidatos) >= n_anios_base) { anios_base <- head(candidatos, n_anios_base); break }
   }
-  eventos_por_anio <- df_linea_base %>% count(Anio, name = "n_eventos")
-  bajos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos < 10]
-  if (length(bajos) > 0)
-    aviso("aviso", paste0("Años de la línea base con pocas réplicas independientes (< 10): ", paste(bajos, collapse = ", "),
-                          ". Es solo informativo."))
+  avp_ok <- length(anios_base) > 0
+  requisito <- if (min_replicas > 1) paste0("≥ ", min_replicas, " réplicas") else "valor anual"
+  if (avp_ok) {
+    anio_inicio_base <- min(anios_base); anio_final_base <- max(anios_base)
+    aviso("ok", paste0("Línea base de ", n_anios_base, " años (", paste(anios_base, collapse = ", "),
+                       "): primeros años con ", requisito, " dentro de un rango de ", rango_max, " años."))
+  } else {
+    anio_inicio_base <- anio_final_base <- NA
+    aviso("aviso", paste0("Aún no se calcula el AVP: no hay ", n_anios_base, " años con ", requisito,
+                          " dentro de un rango de ", rango_max, " años (Herramienta 1). ",
+                          "Se reportan solo los valores anuales, sin percentiles ni categorías."))
+  }
+  df_linea_base <- df_crudo %>% filter(Anio %in% anios_base)
+  total_eventos_base <- nrow(df_linea_base)
+  if (avp_ok && min_replicas > 1) {
+    pocos_post <- eventos_por_anio$Anio[eventos_por_anio$n_eventos < min_replicas & eventos_por_anio$Anio > anio_inicio_base &
+                                         !eventos_por_anio$Anio %in% anios_base]
+    if (length(pocos_post) > 0)
+      aviso("aviso", paste0("Años siguientes con menos de ", min_replicas, " réplicas: ",
+                            paste(pocos_post, collapse = ", "), ". Se muestran, pero revíselos con MigraMar."))
+  }
+  base_txt <- if (avp_ok) paste(anios_base, collapse = ", ") else "aún no definida"
 
   # III.B Estadísticas descriptivas de la línea base (referencia)
   v <- df_linea_base$Valor
+  if (!avp_ok) v <- NA_real_   # sin línea base: estadísticas vacías
   estadisticas <- data.frame(Mínimo = min(v), Máximo = max(v), Media = mean(v), Mediana = median(v),
                              `Desv. est.` = sd(v), Varianza = var(v), check.names = FALSE)
 
   # III.C Percentiles del AVP
   perc <- quantile(v, probs = c(0.10, 0.25, 0.50, 0.75), na.rm = TRUE)
   P10 <- perc[[1]]; P25 <- perc[[2]]; P50 <- perc[[3]]; P75 <- perc[[4]]
+  if (!avp_ok) P10 <- P25 <- P50 <- P75 <- NA_real_
 
   # III.D Valor anual y categoría AVP
   # Por año: réplicas, mediana, rango intercuartílico (RIC), promedio y desviación estándar (DE).
@@ -200,6 +211,7 @@ calcular_indicador <- function(df_crudo, cfg) {
               indicador_anual$Valor_Anual > P25 ~ "Estable", indicador_anual$Valor_Anual > P10 ~ "Bueno",
               TRUE ~ "Muy Bueno")
   }
+  if (!avp_ok) indicador_anual$Categoria <- NA
   indicador_anual$Categoria <- factor(indicador_anual$Categoria, levels = niveles_avp)
 
   # IV. Tabla final con el formato de la hoja datos_calculados (Herramienta 2)
@@ -215,7 +227,7 @@ calcular_indicador <- function(df_crudo, cfg) {
   tabla_final <- data.frame(
     species = cfg$meta_species, indicator = cfg$meta_indicator, area = cfg$meta_area,
     analysis = "Observado", dispersion_type = dispersion_type,
-    baseline_years = paste0(anio_inicio_base, "-", anio_final_base),
+    baseline_years = if (avp_ok) paste0(anio_inicio_base, "-", anio_final_base) else NA,
     P10 = round(P10, 2), P25 = round(P25, 2), P50 = round(P50, 2), P75 = round(P75, 2),
     check.names = FALSE) %>%
     bind_cols(valores_anchos) %>%
@@ -226,7 +238,8 @@ calcular_indicador <- function(df_crudo, cfg) {
 
   r <- list(ok = TRUE, mensajes = msj, anual = indicador_anual, estadisticas = estadisticas,
        P10 = P10, P25 = P25, P50 = P50, P75 = P75,
-       base_inicio = anio_inicio_base, base_fin = anio_final_base, n_base = total_eventos_base,
+       base_inicio = anio_inicio_base, base_fin = anio_final_base, base_anios = anios_base, base_txt = base_txt,
+       n_base = total_eventos_base, avp_ok = avp_ok,
        tabla_final = tabla_final,
        meta_dueno = meta_dueno, meta_contacto = meta_contacto,
        meta_institucion = meta_institucion, meta_web = meta_web)
@@ -244,7 +257,7 @@ grafico_avp <- function(r, cfg) {
     geom_hline(yintercept = c(r$P25, r$P75), linetype = "dashed", color = "#90A4AE", linewidth = 0.6) +
     geom_line(color = "#002447", linewidth = 0.8) +
     geom_point(aes(color = Categoria), size = 3.5) +
-    scale_color_manual(values = colores_avp, drop = FALSE) +
+    scale_color_manual(values = colores_avp, drop = FALSE, na.value = "grey60") +
     scale_x_continuous(breaks = r$anual$Anio) +
     labs(subtitle = "Línea azul = P50 (mediana de la línea base); líneas grises punteadas = P25 y P75",
          x = NULL, y = paste0(cfg$eje_y, " (", cfg$unidad, ")"), color = "Categoría AVP") +
@@ -255,13 +268,14 @@ grafico_avp <- function(r, cfg) {
 
 grafico_marine_manager <- function(r, cfg) {
   ggplot(r$anual, aes(x = Anio, y = Valor_Anual)) +
-    annotate("rect", xmin = r$base_inicio - 0.5, xmax = r$base_fin + 0.5,
-             ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6) +
-    annotate("text", x = (r$base_inicio + r$base_fin) / 2, y = Inf, vjust = 1.5,
-             label = "Línea base", size = 3, color = "grey40") +
+    { if (r$avp_ok) list(   # sombrea los años de línea base, si ya hay línea base
+      annotate("rect", xmin = r$base_anios - 0.5, xmax = r$base_anios + 0.5,
+               ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6),
+      annotate("text", x = mean(r$base_anios), y = Inf, vjust = 1.5,
+               label = "Línea base", size = 3, color = "grey40")) } +
     geom_line(color = "grey70", linewidth = 0.5) +
     geom_point(aes(color = Categoria), size = 3) +
-    scale_color_manual(values = colores_avp, drop = FALSE, name = NULL) +
+    scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
     scale_x_continuous(breaks = r$anual$Anio) +
     labs(x = NULL, y = cfg$eje_y) +
     theme_minimal(base_size = 10) +
@@ -280,13 +294,16 @@ texto_dispersion <- function(cfg) {
 texto_fuente <- function(r, cfg) {
   paste0("Este indicador se calcula con datos tomados en ", cfg$sitios, " (", cfg$area_txt, "), durante ",
          cfg$estacion, ", entre ", min(r$anual$Anio), " y ", max(r$anual$Anio), ". ",
+         "Años de línea base: ", r$base_txt, ". ",
          texto_dispersion(cfg), " Los valores se expresan en ", cfg$unidad, ". ",
          "Fuente del dato: ", r$meta_institucion,
          if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else "", ". ",
          "Punto de contacto: ", r$meta_dueno, ".")
 }
 texto_avp <- function(r, cfg) {
-  paste0("La línea base (", r$base_inicio, "-", r$base_fin, ") define los umbrales del ",
+  if (!r$avp_ok) return(paste0("Aún no se calcula el Ámbito de Variación Permisible (AVP): la línea base no cumple ",
+                               "el mínimo de réplicas de la Herramienta 1. Se muestran solo los valores anuales."))
+  paste0("La línea base (", paste(r$base_anios, collapse = ", "), ") define los umbrales del ",
          "Ámbito de Variación Permisible: P10 = ", f2(r$P10), ", P25 = ", f2(r$P25),
          ", P50 = ", f2(r$P50), " y P75 = ", f2(r$P75), " ", cfg$unidad, ".")
 }
@@ -347,7 +364,7 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
     paste0("Sitio(s) de muestreo: ", cfg$sitios),
     paste0("Estación o época de muestreo: ", cfg$estacion),
     paste0("Periodo con datos: ", min(r$anual$Anio), "-", max(r$anual$Anio), " (", nrow(r$anual), " años)"),
-    paste0("Línea base: ", r$base_inicio, "-", r$base_fin),
+    paste0("Años de línea base: ", r$base_txt),
     paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion),
     paste0("Propietario del dato: ", r$meta_institucion, if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else ""),
     paste0("Punto de contacto: ", r$meta_dueno),
@@ -484,10 +501,8 @@ ui <- page_navbar(
           radioButtons("tipo_interpretacion", "Tipo de interpretación*",
                        c("A · valores altos = condición favorable" = "A",
                          "B · valores altos = condición desfavorable" = "B")),
-          layout_columns(col_widths = c(6, 6),
-            numericInput("base_inicio", "Línea base: año inicial**", value = NA, step = 1),
-            numericInput("base_fin", "Línea base: año final**", value = NA, step = 1)),
-          ayuda("Normalmente 5 años. Si no hay suficientes réplicas, se amplía sola a 10 años."),
+          radioButtons("anios_base", "Duración de la línea base*", c("5 años" = 5, "10 años" = 10), inline = TRUE),
+          ayuda("Según su indicador (Herramienta 1). La app elige sola los años: 5 años con ≥ 20 réplicas en un rango de 10, o 10 años con valor anual en un rango de 20."),
           textInput("unidad", "Unidad de medida de sus datos**", placeholder = "Ej. cm"),
           ayuda("Ejemplos: cm (longitud) · cm/año (tasa de crecimiento) · ind/m² (densidad) · MaxN/hora (BRUVS) · ind/inmersión (buceo).")
         )
@@ -560,16 +575,6 @@ server <- function(input, output, session) {
     updateSelectInput(session, "col_contacto", choices = opc, selected = adivinar("contact|mail|correo", ESCRIBIR))
   })
 
-  # Sugerir línea base: primeros 5 años de la serie
-  observeEvent(input$col_anio, {
-    req(datos(), input$col_anio %in% names(datos()))
-    a <- suppressWarnings(as.integer(datos()[[input$col_anio]]))
-    if (any(!is.na(a))) {
-      updateNumericInput(session, "base_inicio", value = min(a, na.rm = TRUE))
-      updateNumericInput(session, "base_fin", value = min(a, na.rm = TRUE) + 4)
-    }
-  })
-
   # ---- Paso 3: catálogo ----
   output$ui_catalogo <- renderUI({
     if (is.null(catalogo_rv())) {
@@ -635,7 +640,7 @@ server <- function(input, output, session) {
       tipo_metrica = input$tipo_metrica,
       tipo_metrica_txt = c(mediana = "Mediana", promedio = "Promedio", valor_directo = "Valor directo")[[input$tipo_metrica]],
       tipo_interpretacion = input$tipo_interpretacion,
-      base_inicio = input$base_inicio, base_fin = input$base_fin,
+      anios_base = as.integer(input$anios_base),
       unidad = input$unidad, sitios = input$sitios, estacion = input$estacion
     )
   })
@@ -647,7 +652,6 @@ server <- function(input, output, session) {
       if (is.null(d)) "su archivo de datos (paso 1)",
       if (!nzchar(cfg$meta_species %||% "") || !nzchar(cfg$meta_indicator %||% "") || !nzchar(cfg$meta_area %||% "")) "especie, indicador y área (paso 3)",
       if (!nzchar(cfg$codigo %||% "")) "el código corto del indicador (paso 3)",
-      if (is.na(cfg$base_inicio) || is.na(cfg$base_fin)) "los años de la línea base (paso 3)",
       if (!nzchar(trimws(cfg$unidad))) "la unidad de medida de sus datos (paso 3)",
       if (!nzchar(trimws(cfg$sitios)) || !nzchar(trimws(cfg$estacion))) "los sitios y la época de muestreo (paso 3)")
     if (length(faltan)) return(list(ok = FALSE, mensajes = list(list(tipo = "error",
@@ -675,7 +679,7 @@ server <- function(input, output, session) {
       layout_columns(col_widths = c(3, 3, 3, 3),
         value_box("P10", f2(r$P10, 3)), value_box("P25", f2(r$P25, 3)),
         value_box("P50 (mediana)", f2(r$P50, 3)), value_box("P75", f2(r$P75, 3))),
-      card(card_header(paste0("Indicador anual con evaluación AVP · línea base ", r$base_inicio, "-", r$base_fin)),
+      card(card_header(paste0("Indicador anual · línea base: ", r$base_txt)),
            plotOutput("grafico", height = "420px")),
       card(card_header("Valores por año (RIC = rango intercuartílico · DE = desviación estándar)"),
            div(class = "tabla-chica", tableOutput("tabla_anual"))),
