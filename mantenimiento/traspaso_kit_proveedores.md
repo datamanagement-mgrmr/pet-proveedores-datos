@@ -49,6 +49,7 @@ Rutina de publicación: editar maestros y hacer un commit por tema (los commits 
   - H4: hojas de la plataforma `species`, `indicator`, `area`, `dispersion_type`, `analysis`, `model` (columna `id` en todas) + hoja propia del Kit `indicator_species` (`codigo_corto`, `species`, `indicator`, `nota`; viene del indicators master vía el H4 anterior) + `readme`. Se quitaron espacios sobrantes (incluidos los ids `etp` y `monte_submarino_paramount`).
   - H2: hojas `readme_crudos`, `data_crudos`, `readme_calculados`, `data_calculados`. Crudos en inglés (`area`, `date`, `day`, `month`, `year`, `value`, `effort_1`, `effort_2`), sin columnas del proveedor. Calculados: columnas nuevas `model`, `significance_p_model`, `estimated_initial_value`, `estimated_final_value`, `net_change_percent`; `analysis` = códigos unidos con `&` sin espacios (`observado&predicho_por_modelo`); p < 0.001 se escribe `<0.001`.
   - **`downloadable` se eliminó** de la plantilla (la usuaria la llena a mano para la plataforma): la app y el código no deben escribirla.
+  - `description` (en la plataforma: "Comments") ya **no** lleva los datos del proveedor: la plataforma los muestra aparte como "Fuente de datos" a partir de `data_owner`, `data_owner_website` y `contact_name`. El PDF de revisión imita esa tarjeta (Modelo / Comentarios / Fuente de datos), de forma aproximada.
   - Las descripciones de `readme_calculados` son neutras (no dicen "se escribe a mano"): alguien podría preparar el archivo con otro código.
 
 ## 5. Próximo gran paso: armonizar con la nueva H2 y el nuevo H4
@@ -79,6 +80,8 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 
 ## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
+- **Valor directo anual y `analysis`:** por definir con expertos. La intención es aplicar AVP y GAMM también a los indicadores de pesca que el Kit trata como "valor directo anual" (como dice el indicators master). Por ahora la app pone `observado` si hay AVP y `no_analisis` si no hay línea base.
+- Datos ficticios nuevos (commit 4): sin columnas del proveedor (casi nadie las tiene y es información sensible).
 - **Indicadores y especies nuevos del catálogo** (`giant_manta`, `sailfish` y 9 indicadores de `indicator` sin renglón en `indicator_species`): aún no están en el indicators master ni tienen parámetros. No van en la Referencia por ahora; cuando se definan, agregar su `codigo_corto` en `indicator_species` y su fila en la Parte 2.
 - RTY-02 corresponde a `effective_population_size_based_on_genetics`, pero se deja sin id en `indicator_species` porque por ahora no es relevante.
 - Avisar a los ingenieros de la plataforma que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios (en el H4 del Kit ya se quitaron).
