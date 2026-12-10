@@ -71,7 +71,7 @@ reporte en PDF para revisar el resultado antes de publicarlo.
 **Qué necesita tener a mano.**
 
 -   Su archivo de datos en .csv, con una fila por réplica, filtrado solo para
-    un indicador, una especie y un área (vea la hoja datos_crudos de las Plantillas de datos,
+    un indicador, una especie y un área (vea la hoja data_crudos de las Plantillas de datos,
     Herramienta 2).
 -   La Referencia metodológica (Herramienta 1), para los parámetros de su
     indicador.
@@ -85,7 +85,7 @@ reporte en PDF para revisar el resultado antes de publicarlo.
 | Preparación | Instala y carga los paquetes de R | No |
 | I. Carga y configuración | Carga su archivo y define los parámetros del indicador | **Sí** |
 | II. Estandarización | Renombra columnas, divide entre el esfuerzo y limpia filas vacías | No |
-| III. Indicador y AVP | Valida la línea base, calcula percentiles y clasifica cada año | No |
+| III. Indicador y AVP | Elige los años de línea base, calcula percentiles y clasifica cada año | No |
 | IV. Consolidación | Arma la tabla final con el formato de Marine Manager | No |
 | V. Guardar | Guarda el archivo .csv junto a su archivo de datos | No |
 | VI. Reporte de revisión | Genera un PDF con lo que se verá en Marine Manager | No |
@@ -123,7 +123,9 @@ grabación. Tiene datos de 2012 a 2025, con una fila por despliegue de cámara.
 | `Year` | Año |
 | `S_lewini_MaxN` | Valor medido |
 | `Tiempo_video_h` | Esfuerzo |
-| `Investigador`, `Institucion`, `Email` | Datos del proveedor |
+
+Los datos del proveedor (institución, contacto) no van en el archivo: se
+escriben en la Sección I.
 ::::
 :::::
 
@@ -249,26 +251,14 @@ col_valor           <- "S_lewini_MaxN"
 
 
 
-## METADATOS DEL PROVEEDOR DE DATOS (para darle crédito)
-# Se piden en este orden:
-#   1) Institución, organización o proyecto propietario del dato, y su página web (si tiene)
-#   2) Nombre y correo del punto de contacto
-# Para cada dato: si su archivo tiene una columna con ese dato -> Opción A; si no -> Opción B.
-# Si no completa ninguna, el campo queda como "No especificado".
+## DATOS DEL PROVEEDOR (para darle crédito)
+# Escriba cada dato entre comillas, tal como debe aparecer en Marine Manager.
+# En Marine Manager se muestran como "Fuente de datos" (el correo no se publica).
 
-# OPCIÓN A: Sustituir el texto entre comillas por el nombre EXACTO de la columna en su archivo (déjelo tal cual si no aplica)
-col_institucion     <- "Institucion"    # institución, organización o proyecto propietario del dato
-col_dueno_dato      <- "Investigador"   # nombre del punto de contacto
-col_contacto        <- "Email"          # correo del punto de contacto
-
-# OPCIÓN B: Sustituir el texto entre comillas por el dato directamente (solo si NO le aplica la Opción A de arriba). Si no hay especificación, déjelo como NA_character_
-dato_institucion_directo <- NA_character_     # Ejemplo: "Universidad XYZ"
-dato_dueno_directo       <- NA_character_     # Ejemplo: "Juana Pérez" (punto de contacto)
-dato_contacto_directo    <- NA_character_     # Ejemplo: "juana.perez@correo.org"
-
-# Página web de la institución, organización o proyecto (opcional). Ejemplo: "www.miproyecto.org"
-# Si no aplica, deje NA_character_.
-meta_contacto_adicional <- NA_character_
+meta_institucion    <- "Universidad XYZ"         # institución, organización o proyecto propietario del dato
+meta_web            <- NA_character_             # página web (opcional). Ej.: "https://www.miproyecto.org". Si no tiene, deje NA_character_
+meta_dueno          <- "Juana Pérez"             # nombre del punto de contacto
+meta_contacto       <- "juana.perez@correo.org"  # correo del punto de contacto (uso interno, no se publica)
 
 
 
@@ -286,25 +276,29 @@ tipo_metrica        <- "mediana"  # Opciones: "mediana", "promedio", "valor_dire
 tipo_interpretacion <- "A" # Opciones: "A", "B"
 
 
-## AÑOS LÍNEA BASE
-# Ventana temporal de Línea Base: normalmente 5 años. El código la amplía automáticamente a 10 años más adelante si su línea base no reúne el mínimo de eventos de monitoreo requerido (ver Plan de Monitoreo para más detalle - Capítulo 8, y la Referencia metodológica - Parte 1 para un repaso)
+## DURACIÓN DE LA LÍNEA BASE
+# Escriba 5 o 10, según lo que indica la Referencia metodológica (Herramienta 1) para su indicador.
+# El código elige solo los años (Sección III.A):
+#   · 5 años: los primeros 5 años con 20 réplicas o más, dentro de un rango de 10 años.
+#   · 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.
+# Si sus datos aún no cumplen, el código reporta solo los valores anuales, sin AVP.
 
-# Sustituya los valores del número de año que corresponda a sus datos
-anio_inicio_base    <- 2012
-anio_final_base     <- 2016
+anios_base          <- 5
 
 
 
 ## METADATOS INDICADOR
 
 # Para completar esta sección, utilice el Catálogo de vocabulario (Herramienta 4) de la siguiente forma
-# Nombre especie: Ver Hoja especie_id, columna 'especie_id'
-# Nombre indicador: Ver Hoja indicador_id, columna 'id_cmar_gfw'
-# Nombre área de estudio: Ver Hoja area_id, columna 'area_id' (si su área no está en el catálogo, asegúrese de comunicar al enlace técnico para definirlo en conjunto)
+# Código corto del indicador: hoja 'indicator_species', columna 'codigo_corto' (ej. "SLE-01")
+# Especie: hoja 'species', columna 'id' (es la misma de la columna 'species' de indicator_species)
+# Indicador: hoja 'indicator', columna 'id' (es la misma de la columna 'indicator' de indicator_species)
+# Área de estudio: hoja 'area', columna 'id' (si su área no está en el catálogo, comuníquese con el enlace técnico para definirla en conjunto)
 
+meta_codigo         <- "SLE-01"
 meta_species        <- "hammerhead_shark"
 meta_indicator      <- "relative_abundance_based_on_pelagic_bruvs"
-meta_area           <- "cocos_island"
+meta_area           <- "parque_nacional_isla_coco"
 
 
 ## ESPECIFICACIONES DEL MUESTREO (para el reporte de revisión, Sección VI)
@@ -313,23 +307,15 @@ meta_area           <- "cocos_island"
 
 meta_sitios         <- "los sitios Manuelita, Dirty Rock y Alcyone"   # sitio(s) de muestreo
 meta_estacion       <- "la época seca (marzo a mayo)"                  # estación o época de muestreo
-meta_unidad         <- "MaxN/hr"                                      # unidad del valor anual
+meta_unidad         <- "MaxN/hora"                                    # unidad del valor anual
 
 
 ## NOMBRE ARCHIVO RESULTANTE
+# No requiere cambios: se arma con el código corto, el área, la etiqueta _calculado y la fecha de hoy.
 
-# El código usará el siguiente nombre para el archivo final que se genera en la Sección V.
+resultado <- paste0(meta_codigo, "_", meta_area, "_calculado_", Sys.Date(), ".csv")
 
-# Solo debe cambiar el texto entre comillas por el código-corto de su indicador + el nombre de su área de estudio, tomados del Catálogo de vocabulario (Herramienta 4):
-  # código-corto en la hoja 'indicador_id', columna 'codigo_corto';
-  # área en la hoja 'area_id', columna 'area_id' (debe coincidir con lo que escribió arriba en 'meta_area').
-  # agregar la etiqueta _calculado siempre, por favor.
-
-# El resto del nombre se completa automáticamente: la fecha de hoy (Sys.Date()) y la etiqueta ".csv".
-
-resultado <- paste0("SLE-01_cocos_island_calculado_", Sys.Date(), ".csv")
-
-# Con los valores de este ejemplo, el archivo se llamaría, por ejemplo: "SLE-01_cocos_island_calculado_2026-10-23.csv"
+# Con los valores de este ejemplo: "SLE-01_parque_nacional_isla_coco_calculado_<fecha de hoy>.csv"
 
 resultado
 
@@ -344,7 +330,7 @@ revise los mensajes.
 # II. Estandarización de datos
 
 Revisa que el archivo tenga datos, pasa sus columnas a nombres internos,
-guarda los datos del proveedor, divide el valor entre el esfuerzo, elimina
+muestra los datos del proveedor, divide el valor entre el esfuerzo, elimina
 filas sin año o sin valor y cuenta los años con datos.
 
 ```{r}
@@ -360,10 +346,7 @@ stopifnot("ERROR: El archivo no contiene datos válidos. Revise que seleccionó 
 
 diccionario_columnas <- c(
   Anio        = col_anio,
-  Valor       = col_valor,
-  Dueno_Dato  = col_dueno_dato,
-  Contacto    = col_contacto,
-  Institucion = col_institucion
+  Valor       = col_valor
 )
 
 # 2.2 Aplicar renombrado
@@ -371,26 +354,12 @@ df_crudo <- df_crudo %>%
   rename(any_of(diccionario_columnas))
 
 
-# 3. GUARDAR METADATOS DEL PROVEEDOR DE DATOS PARA REFERENCIA POSTERIOR
-
-
-# Función auxiliar: si la columna existe en el archivo, toma su valor; si no existe, usa el dato escrito directamente en la Sección I (Opción B); si tampoco hay un dato directo, indica "No especificado".
-
-obtener_meta <- function(col, valor_directo, df) {
-  if (col %in% colnames(df)) {
-    unique(df[[col]])[1]
-  } else if (!is.na(valor_directo)) {
-    valor_directo
-  } else {
-    "No especificado"
-  }
-}
-
-meta_dueno       <- obtener_meta("Dueno_Dato", dato_dueno_directo, df_crudo)
-meta_contacto    <- obtener_meta("Contacto", dato_contacto_directo, df_crudo)
-meta_institucion <- obtener_meta("Institucion", dato_institucion_directo, df_crudo)
+# 3. MOSTRAR LOS DATOS DEL PROVEEDOR (escritos en la Sección I)
+# La plataforma pide que la página web empiece con https:// (se agrega si falta).
+if (!is.na(meta_web)) meta_web <- paste0("https://", sub("^https?://", "", trimws(meta_web), ignore.case = TRUE))
 
 cat("\n  Propietario del dato (institución/organización/proyecto):", meta_institucion, "\n")
+cat("  Página web:", if (is.na(meta_web)) "(no indicada)" else meta_web, "\n")
 cat("  Punto de contacto:", meta_dueno, "\n")
 cat("  Correo del punto de contacto:", meta_contacto, "\n")
 
@@ -459,85 +428,58 @@ serie. En el ejemplo: `r anios_totales` años (`r min(anios_unicos)`–`r max(an
 
 Para el detalle metodológico, vea el Capítulo 8 del Plan (sección 8.1a).
 
-## A. Validación de la línea base
+## A. Línea base automática
 
-Comprueba que la línea base tenga al menos 5 años con datos y suficientes
-eventos de monitoreo. Si no los tiene, la amplía sola a 10 años.
+Elige solos los años de la línea base, según la duración que indicó en la
+Sección I (Herramienta 1). Si sus datos aún no cumplen el mínimo, avisa y el
+cálculo sigue solo con los valores anuales, sin AVP.
 
 ```{r}
-## SECCIÓN III.A: VALIDAR LÍNEA BASE (con ampliación automática 5 -> 10 años)
+## SECCIÓN III.A: LÍNEA BASE AUTOMÁTICA (Herramienta 1)
+# · Línea base de 5 años: los primeros 5 años con 20 réplicas o más, dentro de un rango de 10 años.
+# · Línea base de 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.
+# · Valor directo (un valor por año): basta con que el año tenga valor.
 
-# 1. Filtrar datos de la línea base tal como fue definida en la Sección I
-df_linea_base <- df_crudo %>%
-  filter(Anio >= anio_inicio_base & Anio <= anio_final_base)
+min_replicas <- if (anios_base == 5 && tipo_metrica != "valor_directo") 20 else 1
+rango_max    <- if (anios_base == 5) 10 else 20
 
-if (nrow(df_linea_base) == 0) {
-  stop(paste("ERROR: No hay datos en el período de línea base definido:",
-             anio_inicio_base, "-", anio_final_base,
-             ". Revise los años configurados en la Sección I."))
-}
-
-anios_linea_base   <- n_distinct(df_linea_base$Anio)
-total_eventos_base <- nrow(df_linea_base)
-
-# 2. Regla 1: menos de 5 años con datos dentro de la línea base -> no se puede calcular el AVP
-if (anios_linea_base < 5) {
-
-  stop(paste("ERROR: La línea base tiene datos en solo", anios_linea_base,
-             "año(s). Se requieren al menos 5 años para calcular el AVP. Revise su archivo o la ventana de tiempo configurada en la Sección I."))
-
-# 3. Regla 2: hay 5 años pero menos de 15 eventos de monitoreo acumulados -> ampliar a 10 años
-} else if (total_eventos_base < 15 && tipo_metrica != "valor_directo") {
-
-  anio_final_original  <- anio_final_base
-  anio_final_calculado <- anio_inicio_base + 9
-  max_anio_disponible  <- max(df_crudo$Anio)
-
-  # Control de seguridad: verificar si la serie de datos llega hasta ese año
-  if (anio_final_calculado > max_anio_disponible) {
-    anio_final_base <- max_anio_disponible
-    cat("\n⚠️ ADVERTENCIA DE COBERTURA:\n")
-    cat("   Se requerían 10 años de línea base por bajo número de eventos, pero la serie",
-        "disponible finaliza en", max_anio_disponible, ". Se usará ese límite.\n")
-  } else {
-    anio_final_base <- anio_final_calculado
-  }
-
-  cat("\n⚠️ REAJUSTE AUTOMÁTICO DE LÍNEA BASE:\n")
-  cat("   - Período inicial (", anio_inicio_base, "-", anio_final_original, "):",
-      total_eventos_base, "eventos acumulados (< 15 requeridos).\n")
-  cat("   - Nuevo período ampliado de línea base:", anio_inicio_base, "-", anio_final_base, "\n")
-
-  # Reconstruir la línea base con la nueva ventana ampliada
-  df_linea_base      <- df_crudo %>% filter(Anio >= anio_inicio_base & Anio <= anio_final_base)
-  anios_linea_base    <- n_distinct(df_linea_base$Anio)
-  total_eventos_base  <- nrow(df_linea_base)
-
-} else {
-  cat("\n✓ Línea base válida (", anio_inicio_base, "-", anio_final_base, "):",
-      total_eventos_base, "eventos acumulados (≥ 15).\n")
-}
-
-# 4. Diagnóstico informativo: eventos de monitoreo por año dentro de la línea base final
-eventos_por_anio <- df_linea_base %>%
-  group_by(Anio) %>%
-  summarise(n_eventos = n(), .groups = "drop")
-
-cat("\n--> Eventos de monitoreo por año dentro de la línea base final:\n")
+# 1. Réplicas (eventos de monitoreo) por año
+eventos_por_anio <- df_crudo %>% count(Anio, name = "n_eventos")
+cat("\n--> Réplicas por año:\n")
 print(eventos_por_anio)
 
-anios_bajos <- eventos_por_anio %>% filter(n_eventos < 10)
-if (nrow(anios_bajos) > 0) {
-  cat("\n⚠️  Nota: los siguientes años individuales tienen pocos eventos (< 10):\n")
-  print(anios_bajos)
-  cat("   Esto es solo informativo; no impide el cálculo si el total de la línea base ya es suficiente.\n")
+# 2. Recorrer los años en orden hasta encontrar un rango que cumpla
+anios_validos  <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
+anios_base_sel <- integer(0)
+for (a in anios_validos) {
+  candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
+  if (length(candidatos) >= anios_base) { anios_base_sel <- head(candidatos, anios_base); break }
 }
+avp_ok    <- length(anios_base_sel) > 0
+requisito <- if (min_replicas > 1) paste0("20 réplicas o más") else "valor anual"
+
+# 3. Resultado
+if (avp_ok) {
+  anio_inicio_base <- min(anios_base_sel)
+  anio_final_base  <- max(anios_base_sel)
+  cat("\n✓ Línea base de", anios_base, "años:", paste(anios_base_sel, collapse = ", "),
+      "\n  (primeros años con", requisito, "dentro de un rango de", rango_max, "años)\n")
+} else {
+  anio_inicio_base <- anio_final_base <- NA
+  cat("\n⚠️ Aún no se calcula el AVP: no hay", anios_base, "años con", requisito,
+      "dentro de un rango de", rango_max, "años (Herramienta 1).",
+      "\n   Se reportan solo los valores anuales, sin percentiles ni categorías.\n")
+}
+
+df_linea_base      <- df_crudo %>% filter(Anio %in% anios_base_sel)
+total_eventos_base <- nrow(df_linea_base)
+base_txt           <- if (avp_ok) paste(anios_base_sel, collapse = ", ") else "aún no definida"
 ```
 
 ::: revisar
-**Revise:** el mensaje ✓ confirma que la línea base es válida. En el ejemplo
-reúne `r total_eventos_base` eventos. El aviso ⚠️ sobre 2013 es informativo y no
-detiene el cálculo.
+**Revise:** el mensaje ✓ indica qué años forman la línea base. En el ejemplo:
+`r base_txt`, con `r total_eventos_base` réplicas. Si aparece ⚠️, el
+resultado tendrá solo los valores anuales.
 :::
 
 ## B. Estadísticas de la línea base
@@ -547,8 +489,9 @@ Resumen descriptivo de los valores de la línea base, solo como referencia.
 ```{r}
 ## SECCIÓN III.B: PREPARAR DATOS AÑOS LÍNEA BASE
 
-# Extraer todos los valores de monitoreo de la línea base (ya ajustada en III.A si aplicó)
-valores_linea_base <- df_linea_base$Valor
+# Extraer todos los valores de monitoreo de la línea base elegida en III.A
+# (sin línea base, las estadísticas y los percentiles quedan vacíos)
+valores_linea_base <- if (avp_ok) df_linea_base$Valor else NA_real_
 
 # Calcular estadísticas descriptivas del conjunto de datos que componen la línea base, de forma exploratoria.
 
@@ -586,6 +529,7 @@ clasifica cada año.
 
 # Calcular percentiles P10, P25, P50, P75 según metodología del Plan
 perc <- quantile(valores_linea_base, probs = c(0.10, 0.25, 0.50, 0.75), na.rm = TRUE)
+if (!avp_ok) perc[] <- NA_real_
 
 P10 <- perc[[1]]
 P25 <- perc[[2]]
@@ -642,7 +586,7 @@ indicador_anual <- df_crudo %>%
 
 # 1b. Medida de dispersión que acompaña al valor anual, según el estadístico anual:
 #     mediana -> rango intercuartílico · promedio -> desviación estándar · valor directo -> no aplica (NA).
-#     El código de 'dispersion_type' viene del Catálogo de vocabulario (hoja dispersion_id).
+#     El código de 'dispersion_type' viene del Catálogo de vocabulario (hoja dispersion_type).
 if (tipo_metrica == "mediana") {
   indicador_anual$Dispersion <- indicador_anual$RIC
   dispersion_type <- "interquartile_range"
@@ -679,6 +623,9 @@ if (tipo_interpretacion == "A") {
     )
 }
 
+# Sin línea base no hay categorías
+if (!avp_ok) indicador_anual$Categoria <- NA
+
 # Forzar orden jerárquico de categorías (para que el gráfico y la leyenda respeten este orden)
 indicador_anual$Categoria <- factor(
   indicador_anual$Categoria,
@@ -693,33 +640,40 @@ print(tabla_1_AVP)
 
 # 3. Formato ancho: una columna por año (así lo requiere la plantilla de GFW).
 #    Cada celda lleva 3 valores separados por ";": observado;dispersión;predicho.
-#    "predicho" queda NA mientras no se use un modelo estadístico. Se redondea a 3 decimales.
-f3 <- function(x) ifelse(is.na(x), "NA", sprintf("%.3f", x))
+#    "predicho" queda NA mientras no se use un modelo estadístico. Se redondea a 2 decimales.
+f3 <- function(x) ifelse(is.na(x), "NA", sprintf("%.2f", x))
 valores_anchos_AVP <- indicador_anual %>%
   mutate(Celda = paste(f3(Valor_Anual), f3(Dispersion), "NA", sep = ";")) %>%
   select(Anio, Celda) %>%
   pivot_wider(names_from = Anio, values_from = Celda)
 
-# 4. Fila única resumen (formato ancho) con percentiles, metadatos y estadísticas descriptivas
+# 4. Fila única resumen (formato ancho) con las columnas de la hoja data_calculados (Herramienta 2)
+#    'analysis' usa los códigos del Catálogo (hoja analysis): "observado" si hay AVP y "no_analisis"
+#    si aún no hay línea base. Las columnas del modelo estadístico (GAMM) van vacías por ahora.
 tabla_1_AVP_control <- data.frame(
-  species        = meta_species,
-  indicator      = meta_indicator,
-  area           = meta_area,
-  metric_type    = "observed_AVP",
+  species         = meta_species,
+  indicator       = meta_indicator,
+  area            = meta_area,
+  analysis        = if (avp_ok) "observado" else "no_analisis",
+  model           = NA,
   dispersion_type = dispersion_type,
-  baseline_years = paste0(anio_inicio_base, "-", anio_final_base),
-  P10            = round(P10, 3),
-  P25            = round(P25, 3),
-  P50            = round(P50, 3),
-  P75            = round(P75, 3)
+  baseline_years  = if (avp_ok) paste0(anio_inicio_base, "-", anio_final_base) else NA,
+  P10             = round(P10, 2),
+  P25             = round(P25, 2),
+  P50             = round(P50, 2),
+  P75             = round(P75, 2)
 ) %>%
   # Une horizontalmente las columnas de todos los años
   bind_cols(valores_anchos_AVP) %>%
   mutate(
-    data_owner              = meta_dueno,
-    provider_contact        = meta_contacto,
-    provider_institution    = meta_institucion,
-    additional_contact_info = meta_contacto_adicional
+    significance_p_model    = NA,
+    estimated_initial_value = NA,
+    estimated_final_value   = NA,
+    net_change_percent      = NA,
+    data_owner              = meta_institucion,
+    data_owner_website      = meta_web,
+    contact_name            = meta_dueno,
+    contact_email           = meta_contacto
   )
 
 
@@ -748,11 +702,12 @@ colores_avp <- c(
 )
 
 grafico_final <- ggplot(tabla_1_AVP, aes(x = Anio, y = Valor_Anual)) +
-  geom_hline(yintercept = P50, linetype = "solid", color = "#00B0FF", linewidth = 0.8) +
-  geom_hline(yintercept = c(P25, P75), linetype = "dashed", color = "#90A4AE", linewidth = 0.6) +
+  { if (avp_ok) list(   # líneas de P50, P25 y P75 solo si ya hay línea base
+    geom_hline(yintercept = P50, linetype = "solid", color = "#00B0FF", linewidth = 0.8),
+    geom_hline(yintercept = c(P25, P75), linetype = "dashed", color = "#90A4AE", linewidth = 0.6)) } +
   geom_line(color = "#002447", linewidth = 0.8) +
   geom_point(aes(color = Categoria), size = 3.5) +
-  scale_color_manual(values = colores_avp, drop = FALSE) +
+  scale_color_manual(values = colores_avp, drop = FALSE, na.value = "grey60") +
   scale_x_continuous(breaks = min(tabla_1_AVP$Anio):max(tabla_1_AVP$Anio)) +
   theme_minimal() +
   labs(
@@ -777,7 +732,7 @@ mediana de la línea base (P50) y las punteadas grises, P25 y P75.
 # IV. Consolidación de resultados
 
 Toma la fila de resultados del AVP y ordena sus columnas tal como lo pide la
-hoja datos_calculados de las Plantillas de datos (Herramienta 2).
+hoja data_calculados de las Plantillas de datos (Herramienta 2).
 
 ```{r}
 #| results: hide
@@ -785,8 +740,10 @@ hoja datos_calculados de las Plantillas de datos (Herramienta 2).
 
 cat("\n--> Generando Tabla Consolidada final para GFW...\n")
 
-# Texto "Especificaciones y fuente del dato": se guarda en la columna 'comments' y aparece en
-# el reporte de revisión (Sección VI). Usa las especificaciones del muestreo de la Sección I.
+# Texto de especificaciones: se guarda en la columna 'description' (en Marine Manager aparece como
+# "Comments") y en el reporte de revisión (Sección VI). Usa las especificaciones del muestreo de la
+# Sección I. No lleva los datos del proveedor: Marine Manager los muestra aparte ("Fuente de datos")
+# a partir de las columnas data_owner, data_owner_website y contact_name.
 texto_dispersion <- switch(tipo_metrica,
   mediana  = "Cada valor anual es la mediana de las réplicas del año, acompañada del rango intercuartílico como medida de dispersión.",
   promedio = "Cada valor anual es el promedio de las réplicas del año, acompañado de la desviación estándar como medida de dispersión.",
@@ -795,21 +752,20 @@ texto_dispersion <- switch(tipo_metrica,
 texto_fuente <- paste0(
   "Este indicador se calcula con datos tomados en ", meta_sitios, " (", meta_area, "), durante ",
   meta_estacion, ", entre ", min(indicador_anual$Anio), " y ", max(indicador_anual$Anio), ". ",
-  texto_dispersion, " ",
-  "Fuente del dato: ", meta_institucion,
-  if (!is.na(meta_contacto_adicional)) paste0(" (", meta_contacto_adicional, ")") else "", ". ",
-  "Punto de contacto: ", meta_dueno, " (", meta_contacto, ").")
+  "Años de línea base: ", base_txt, ". ",
+  texto_dispersion, " Los valores se expresan en ", meta_unidad, ".")
 
-tabla_1_AVP_control$comments <- texto_fuente
+tabla_1_AVP_control$description <- texto_fuente
 
 # Reordenar las columnas exactamente como lo exige la Plantilla de datos calculados
-# (Herramienta 2 / "H2_plantillas-datos.xlsx", hoja "datos_calculados")
+# (Herramienta 2 / "H2_plantillas-datos.xlsx", hoja "data_calculados")
 tabla_GFW_Final <- tabla_1_AVP_control %>%
   select(
-    species, indicator, area, metric_type, dispersion_type, baseline_years,
+    species, indicator, area, analysis, model, dispersion_type, baseline_years,
     P10, P25, P50, P75,
     matches("^[0-9]{4}$"), # Inserta dinámicamente las columnas de años (ej. 2004, 2005...)
-    data_owner, provider_contact, provider_institution, additional_contact_info, comments
+    significance_p_model, estimated_initial_value, estimated_final_value, net_change_percent,
+    data_owner, data_owner_website, contact_name, contact_email, description
   )
 
 # Despliegue final en el reporte
@@ -833,14 +789,14 @@ tabla_vista$Valor[is.na(tabla_vista$Valor) | tabla_vista$Valor == "NA"] <- "(vac
 knitr::kable(tabla_vista, align = c("l", "l"))
 ```
 
-La columna `comments` lleva el texto completo de "Especificaciones y fuente
-del dato" (el mismo del reporte de revisión). Cada columna de año lleva tres
-valores separados por punto y coma:
-`observado;dispersión;predicho`, redondeados a 3 decimales. La columna
-`dispersion_type` indica qué medida de dispersión se usó (aquí,
-`interquartile_range`). El valor predicho queda `NA` mientras no se use un
-modelo estadístico. Las estadísticas descriptivas de la Sección III.B no forman
-parte del archivo.
+La columna `description` lleva el texto de especificaciones (en Marine Manager
+aparece como "Comments"); los datos del proveedor van aparte, en `data_owner`,
+`data_owner_website`, `contact_name` y `contact_email`. Cada columna de año
+lleva tres valores separados por punto y coma: `observado;dispersión;predicho`,
+redondeados a 2 decimales. La columna `dispersion_type` indica qué medida de
+dispersión se usó (aquí, `interquartile_range`). El valor predicho y las
+columnas del modelo quedan vacíos mientras no se use un modelo estadístico. Las
+estadísticas descriptivas de la Sección III.B no forman parte del archivo.
 
 # V. Guardar el resultado
 
@@ -865,9 +821,9 @@ cat("\n✓ Archivo guardado en:", normalizePath(ruta_resultado), "\n")
 
 # VI. Reporte de revisión previa a publicación
 
-Genera un PDF de 2 páginas. La primera parte muestra **cómo aparecerá su
-indicador en Marine Manager**: el gráfico y el texto de especificaciones y
-fuente del dato. Todo lo demás (ficha del indicador, umbrales y estadísticos
+Genera un PDF de 2 páginas. La primera parte muestra, de forma aproximada,
+**cómo aparecerá su indicador en Marine Manager**: el gráfico, el modelo, los
+comentarios (especificaciones del muestreo) y la fuente de datos. Todo lo demás (ficha del indicador, umbrales y estadísticos
 de la línea base, y valores por año) va en un recuadro gris marcado "Solo para su
 referencia": es para que usted revise el cálculo y no se publica. Se guarda junto al archivo .csv. Sirve para
 revisar el resultado antes de publicarlo, también cuando MigraMar ejecuta el
@@ -887,20 +843,26 @@ f2 <- function(x, d = 2) formatC(round(x, d), format = "f", digits = d)
 datos_rep <- tabla_1_AVP %>% select(Anio, n_eventos, Valor_Anual, Categoria, Mediana, RIC, Promedio, DE)
 
 # 2. Textos que acompañarán al indicador en Marine Manager (en oraciones)
-texto_avp <- paste0(
-  "La línea base (", anio_inicio_base, "-", anio_final_base, ") define los umbrales del ",
+texto_avp <- if (avp_ok) paste0(
+  "La línea base (", base_txt, ") define los umbrales del ",
   "Ámbito de Variación Permisible: P10 = ", f2(P10), ", P25 = ", f2(P25),
-  ", P50 = ", f2(P50), " y P75 = ", f2(P75), " ", meta_unidad, ".")
+  ", P50 = ", f2(P50), " y P75 = ", f2(P75), " ", meta_unidad, ".") else
+  paste0("Aún no se calcula el Ámbito de Variación Permisible (AVP): la línea base no cumple ",
+         "el mínimo de réplicas de la Herramienta 1. Se muestran solo los valores anuales.")
+texto_modelo <- if (avp_ok) "Ámbito de Variación Permisible (AVP)" else "Solo valores observados (aún sin línea base)"
+texto_fuente_datos <- paste0(meta_institucion, if (!is.na(meta_web)) paste0(" (", meta_web, ")") else "",
+                             " · Contacto: ", meta_dueno)
 
 # 3. Gráfico como en Marine Manager: línea base sombreada, todos los años con su color AVP
 grafico_mm <- ggplot(datos_rep, aes(x = Anio, y = Valor_Anual)) +
-  annotate("rect", xmin = anio_inicio_base - 0.5, xmax = anio_final_base + 0.5,
-           ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6) +
-  annotate("text", x = (anio_inicio_base + anio_final_base) / 2, y = Inf, vjust = 1.5,
-           label = "Línea base", size = 3, color = "grey40") +
+  { if (avp_ok) list(   # sombrea los años de línea base, si ya hay línea base
+    annotate("rect", xmin = anios_base_sel - 0.5, xmax = anios_base_sel + 0.5,
+             ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6),
+    annotate("text", x = mean(anios_base_sel), y = Inf, vjust = 1.5,
+             label = "Línea base", size = 3, color = "grey40")) } +
   geom_line(color = "grey70", linewidth = 0.5) +
   geom_point(aes(color = Categoria), size = 3) +
-  scale_color_manual(values = colores_avp, drop = FALSE, name = NULL) +
+  scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
   scale_x_continuous(breaks = datos_rep$Anio) +
   labs(x = NULL, y = meta_unidad) +
   theme_minimal(base_size = 10) +
@@ -935,8 +897,10 @@ titulo("Así aparecerá su indicador en Marine Manager")
 escribir(paste0(meta_species, " · ", meta_indicator), 10, TRUE)
 print(grafico_mm, vp = viewport(x = 0.5, y = y_pos, width = 0.88, height = 0.33, just = "top"))
 y_pos <- y_pos - 0.345
-titulo("Especificaciones y fuente del dato")
-escribir(texto_fuente)
+escribir(paste0("Modelo: ", texto_modelo), 9.5)
+escribir(paste0("Comentarios: ", texto_fuente), 9.5)
+escribir(paste0("Fuente de datos: ", texto_fuente_datos), 9.5)
+escribir("Vista aproximada: el diseño final en Marine Manager puede variar.", 8.5, color = "#4a6572")
 
 # ---- Bloque "Solo para su referencia": ficha -> AVP y estadísticos -> valores por año ----
 # Se distingue con un recuadro gris. Si un apartado no cabe, continúa en una página nueva
@@ -965,10 +929,10 @@ ficha <- c(
   paste0("Estación o época de muestreo: ", meta_estacion),
   paste0("Periodo con datos: ", min(datos_rep$Anio), "-", max(datos_rep$Anio),
          " (", nrow(datos_rep), " años)"),
-  paste0("Línea base: ", anio_inicio_base, "-", anio_final_base),
+  paste0("Línea base: ", base_txt),
   paste0("Estadístico anual: ", tipo_metrica, " (", meta_unidad, ") · Interpretación: ", tipo_interpretacion),
   paste0("Propietario del dato: ", meta_institucion,
-         if (!is.na(meta_contacto_adicional)) paste0(" (", meta_contacto_adicional, ")") else ""),
+         if (!is.na(meta_web)) paste0(" (", meta_web, ")") else ""),
   paste0("Punto de contacto: ", meta_dueno, " (", meta_contacto, ")"))
 # El bloque empieza en la página 1 solo si cabe la ficha completa; si no, empieza en una página nueva
 espacio_ficha <- 0.02 + 0.06 + 0.05 + length(ficha) * alto_linea(9.5)

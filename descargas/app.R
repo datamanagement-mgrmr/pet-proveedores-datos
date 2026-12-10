@@ -111,6 +111,8 @@ calcular_indicador <- function(df_crudo, cfg) {
   meta_dueno       <- trimws(cfg$dato_dueno)
   meta_contacto    <- trimws(cfg$dato_contacto)
   meta_web         <- if (nzchar(trimws(cfg$web))) trimws(cfg$web) else NA_character_
+  # La plataforma pide que la página web empiece con https://
+  if (!is.na(meta_web)) meta_web <- paste0("https://", sub("^https?://", "", meta_web, ignore.case = TRUE))
 
   ## II.4 Estandarización por esfuerzo de muestreo ----
   if (cfg$tipo_esfuerzo == "simple") {
@@ -491,7 +493,7 @@ ui <- page_navbar(
           ayuda("Escríbalos tal como deben aparecer en Marine Manager."),
           tags$h6("1. Propietario del dato"),
           textInput("dato_institucion", "Institución, organización o proyecto propietario del dato", placeholder = "Ej. Universidad XYZ"),
-          textInput("web", "Página web (opcional)", placeholder = "Ej. www.miproyecto.org"),
+          textInput("web", "Página web (opcional)", placeholder = "Ej. https://www.miproyecto.org"),
           tags$h6(class = "mt-3", "2. Punto de contacto"),
           textInput("dato_dueno", "Nombre del punto de contacto", placeholder = "Ej. Juana Pérez"),
           textInput("dato_contacto", "Correo del punto de contacto (uso interno, no se publica)", placeholder = "Ej. juana.perez@correo.org")
