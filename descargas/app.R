@@ -2,7 +2,7 @@
 # Herramienta 3 · Aplicación de cálculo de indicadores con AVP
 # Plan Regional de Monitoreo de Especies Prioritarias del PET · MigraMar
 #
-# Misma lógica que el código de R (versión sin GAMM), presentada como una
+# Misma lógica que el código de R (sin modelo estadístico de tendencia), presentada como una
 # aplicación donde el usuario solo sube su archivo, rellena espacios y elige
 # opciones.
 #
@@ -242,7 +242,7 @@ calcular_indicador <- function(df_crudo, cfg) {
     pivot_wider(names_from = Anio, values_from = Celda)
   # Columnas de la hoja data_calculados (Herramienta 2, versión de diciembre 2026).
   # 'analysis' usa los códigos del Catálogo (hoja analysis): "observado" si hay AVP y
-  # "no_analisis" si aún no hay línea base. Cuando se incorpore el modelo estadístico (GAMM)
+  # "no_analisis" si aún no hay línea base. Cuando se incorpore el modelo estadístico de tendencia
   # será "observado&predicho_por_modelo" y 'model' llevará su código (hoja model).
   # Por ahora las columnas del modelo van vacías y el valor predicho de cada año es NA.
   tabla_final <- data.frame(

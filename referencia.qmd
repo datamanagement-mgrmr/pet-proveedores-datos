@@ -18,7 +18,7 @@ Todo esto se contempla y automatiza en la aplicación de cálculo (Herramienta 3
 | Enfoque | Descripción |
 |------------------------------------|------------------------------------|
 | **Ámbito de Variación Permisible (AVP)** | Herramienta de alerta temprana: compara el valor anual del indicador contra percentiles (P10, P25, P50, P75) calculados sobre una línea base histórica. Se usa cuando hay una línea base representativa de 5 o 10 años. Útil para indicadores con alta variabilidad y distribuciones no normales. |
-| **Modelos Aditivos Generalizados Mixtos (GAMM)** | Análisis de tendencia a largo plazo. Se aplica a indicadores con series \>10 años y ≥30-40 réplicas independientes, complementando el AVP. |
+| **Modelo estadístico de tendencia** | Análisis de tendencia a largo plazo, complementario al AVP, para indicadores con series de 10 años o más y suficientes réplicas independientes. El tipo de modelo (por ejemplo, GAM o GAMM) depende del indicador. |
 
 ### 2. Duración de la línea base y réplicas
 
@@ -76,7 +76,7 @@ Todo esto se contempla y automatiza en la aplicación de cálculo (Herramienta 3
 
 ### 7. Excepción metodológica
 
-Los indicadores basados en foto-identificación con modelos de **Captura-Marca-Recaptura** propios (ej. tamaño poblacional de tiburón ballena, abundancia de ballena jorobada en el Pacífico Sureste y Noreste) NO usan AVP ni GAMM: cuentan con sus propios modelos poblacionales (Cormack-Jolly-Seber, modelos de espacio de estados, CKMR) que ya estiman tamaño poblacional y tendencia.
+Los indicadores basados en foto-identificación con modelos de **Captura-Marca-Recaptura** propios (ej. tamaño poblacional de tiburón ballena, abundancia de ballena jorobada en el Pacífico Sureste y Noreste) NO usan AVP ni el modelo estadístico de tendencia: cuentan con sus propios modelos poblacionales (Cormack-Jolly-Seber, modelos de espacio de estados, CKMR) que ya estiman tamaño poblacional y tendencia.
 
 Comparaciones entre poblaciones no son posibles (ballenas, entre otros).
 

@@ -649,7 +649,7 @@ valores_anchos_AVP <- indicador_anual %>%
 
 # 4. Fila única resumen (formato ancho) con las columnas de la hoja data_calculados (Herramienta 2)
 #    'analysis' usa los códigos del Catálogo (hoja analysis): "observado" si hay AVP y "no_analisis"
-#    si aún no hay línea base. Las columnas del modelo estadístico (GAMM) van vacías por ahora.
+#    si aún no hay línea base. Las columnas del modelo estadístico de tendencia van vacías por ahora.
 tabla_1_AVP_control <- data.frame(
   species         = meta_species,
   indicator       = meta_indicator,
