@@ -43,7 +43,7 @@ Calcula el valor anual de su indicador y su evaluación AVP, y genera el archivo
 
 ## Herramienta 4 · Catálogo de vocabulario {#sec-h4}
 
-Los nombres aceptados de especies, indicadores (con su código corto por especie, ej. SLE-01), áreas de estudio y medidas de dispersión. Use siempre la columna id de cada hoja: es el nombre exacto que reconoce Marine Manager.
+Los nombres aceptados de especies, indicadores (con su código corto por especie, ej. SLE-01, y sus parámetros metodológicos), áreas de estudio y medidas de dispersión. Use siempre la columna id de cada hoja: es el nombre exacto que reconoce Marine Manager.
 
 [Descargar Excel](descargas/H4_catalogo-vocabulario.xlsx){.btn .btn-outline-primary download="H4_catalogo-vocabulario.xlsx"}
 

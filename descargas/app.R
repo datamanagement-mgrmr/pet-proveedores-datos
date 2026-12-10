@@ -143,19 +143,28 @@ calcular_indicador <- function(df_crudo, cfg) {
   # · Línea base de 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.
   # · Valor directo (un valor por año): basta con que el año tenga valor.
   # Si no se cumple, se reportan solo los valores anuales, sin AVP (avp_ok = FALSE).
+  # Tampoco hay AVP si el indicador no lo usa (cfg$sin_avp: interpretación por definir o
+  # línea base que no aplica, según la hoja indicator_species del Catálogo).
+  sin_avp <- cfg$sin_avp %||% ""
   n_anios_base <- cfg$anios_base
-  min_replicas <- if (n_anios_base == 5 && cfg$tipo_metrica != "valor_directo") 20 else 1
-  rango_max    <- if (n_anios_base == 5) 10 else 20
   eventos_por_anio <- df_crudo %>% count(Anio, name = "n_eventos")
-  anios_validos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
   anios_base <- integer(0)
-  for (a in anios_validos) {   # recorre los años en orden hasta encontrar un rango que cumpla
-    candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
-    if (length(candidatos) >= n_anios_base) { anios_base <- head(candidatos, n_anios_base); break }
+  min_replicas <- 1
+  if (!nzchar(sin_avp)) {
+    min_replicas <- if (n_anios_base == 5 && cfg$tipo_metrica != "valor_directo") 20 else 1
+    rango_max    <- if (n_anios_base == 5) 10 else 20
+    anios_validos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
+    for (a in anios_validos) {   # recorre los años en orden hasta encontrar un rango que cumpla
+      candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
+      if (length(candidatos) >= n_anios_base) { anios_base <- head(candidatos, n_anios_base); break }
+    }
+    requisito <- if (min_replicas > 1) paste0("≥ ", min_replicas, " réplicas") else "valor anual"
   }
   avp_ok <- length(anios_base) > 0
-  requisito <- if (min_replicas > 1) paste0("≥ ", min_replicas, " réplicas") else "valor anual"
-  if (avp_ok) {
+  if (nzchar(sin_avp)) {
+    anio_inicio_base <- anio_final_base <- NA
+    aviso("aviso", paste0("No se calcula el AVP para este indicador: ", sin_avp, ". Se reportan solo los valores anuales."))
+  } else if (avp_ok) {
     anio_inicio_base <- min(anios_base); anio_final_base <- max(anios_base)
     aviso("ok", paste0("Línea base de ", n_anios_base, " años (", paste(anios_base, collapse = ", "),
                        "): primeros años con ", requisito, " dentro de un rango de ", rango_max, " años."))
@@ -174,7 +183,7 @@ calcular_indicador <- function(df_crudo, cfg) {
       aviso("aviso", paste0("Años siguientes con menos de ", min_replicas, " réplicas: ",
                             paste(pocos_post, collapse = ", "), ". Se muestran, pero revíselos con MigraMar."))
   }
-  base_txt <- if (avp_ok) paste(anios_base, collapse = ", ") else "aún no definida"
+  base_txt <- if (avp_ok) paste(anios_base, collapse = ", ") else if (nzchar(sin_avp)) "no aplica" else "aún no definida"
 
   ## III.B Estadísticas descriptivas de la línea base (referencia) ----
   v <- df_linea_base$Valor
@@ -252,7 +261,7 @@ calcular_indicador <- function(df_crudo, cfg) {
   r <- list(ok = TRUE, mensajes = msj, anual = indicador_anual, estadisticas = estadisticas,
        P10 = P10, P25 = P25, P50 = P50, P75 = P75,
        base_inicio = anio_inicio_base, base_fin = anio_final_base, base_anios = anios_base, base_txt = base_txt,
-       n_base = total_eventos_base, avp_ok = avp_ok,
+       n_base = total_eventos_base, avp_ok = avp_ok, sin_avp = sin_avp,
        tabla_final = tabla_final,
        meta_dueno = meta_dueno, meta_contacto = meta_contacto,
        meta_institucion = meta_institucion, meta_web = meta_web)
@@ -318,9 +327,11 @@ texto_fuente_datos <- function(r) {
          " · Contacto: ", r$meta_dueno)
 }
 texto_modelo <- function(r) {
-  if (r$avp_ok) "Ámbito de Variación Permisible (AVP)" else "Solo valores observados (aún sin línea base)"
+  if (r$avp_ok) "Ámbito de Variación Permisible (AVP)" else if (nzchar(r$sin_avp)) "Solo valores anuales observados" else "Solo valores observados (aún sin línea base)"
 }
 texto_avp <- function(r, cfg) {
+  if (nzchar(r$sin_avp)) return(paste0("No se calcula el Ámbito de Variación Permisible (AVP) para este indicador: ",
+                                       r$sin_avp, ". Se muestran solo los valores anuales."))
   if (!r$avp_ok) return(paste0("Aún no se calcula el Ámbito de Variación Permisible (AVP): la línea base no cumple ",
                                "el mínimo de réplicas de la Herramienta 1. Se muestran solo los valores anuales."))
   paste0("La línea base (", paste(r$base_anios, collapse = ", "), ") define los umbrales del ",
@@ -387,7 +398,7 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
     paste0("Estación o época de muestreo: ", cfg$estacion),
     paste0("Periodo con datos: ", min(r$anual$Anio), "-", max(r$anual$Anio), " (", nrow(r$anual), " años)"),
     paste0("Años de línea base: ", r$base_txt),
-    paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion),
+    paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion_txt),
     paste0("Propietario del dato: ", r$meta_institucion, if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else ""),
     paste0("Punto de contacto: ", r$meta_dueno),
     "Correo de contacto: se guarda para uso interno de MigraMar y no se publica.")
@@ -513,13 +524,7 @@ ui <- page_navbar(
           uiOutput("ui_catalogo")
         ),
         card(card_header("Parámetros metodológicos"),
-          selectInput("tipo_metrica", "Estadístico anual*",
-                      c("Mediana" = "mediana", "Promedio" = "promedio", "Valor directo" = "valor_directo")),
-          radioButtons("tipo_interpretacion", "Tipo de interpretación*",
-                       c("A · valores altos = condición favorable" = "A",
-                         "B · valores altos = condición desfavorable" = "B")),
-          radioButtons("anios_base", "Duración de la línea base*", c("5 años" = 5, "10 años" = 10), inline = TRUE),
-          ayuda("Según su indicador (Herramienta 1). La app elige sola los años: 5 años con ≥ 20 réplicas en un rango de 10, o 10 años con valor anual en un rango de 20."),
+          uiOutput("ui_parametros"),   # predefinidos por indicador (Catálogo, hoja indicator_species)
           textInput("unidad", "Unidad de medida de sus datos**", placeholder = "Ej. cm"),
           ayuda("Ejemplos: cm (longitud) · cm/año (tasa de crecimiento) · ind/m² (densidad) · MaxN/hora (BRUVS) · ind/inmersión (buceo).")
         )
@@ -631,6 +636,34 @@ server <- function(input, output, session) {
                       choices = setNames(ind$codigo_corto, paste0(ind$codigo_corto, " · ", ind$label_es_long)))
   })
 
+  # Parámetros metodológicos: vienen del Catálogo (hoja indicator_species) y no se pueden cambiar.
+  # Sin catálogo, el proveedor los elige a mano.
+  output$ui_parametros <- renderUI({
+    if (is.null(catalogo_rv())) return(tagList(
+      selectInput("tipo_metrica", "Estadístico anual*",
+                  c("Mediana" = "mediana", "Promedio" = "promedio", "Valor directo" = "valor_directo")),
+      radioButtons("tipo_interpretacion", "Tipo de interpretación*",
+                   c("A · valores altos = condición favorable" = "A",
+                     "B · valores altos = condición desfavorable" = "B")),
+      radioButtons("anios_base", "Duración de la línea base*", c("5 años" = 5, "10 años" = 10), inline = TRUE),
+      ayuda("Según su indicador (Herramienta 1). La app elige sola los años: 5 años con ≥ 20 réplicas en un rango de 10, o 10 años con valor anual en un rango de 20.")))
+    req(input$codigo_indicador)
+    cfg <- configuracion()
+    disp <- c(mediana = "acompañada del rango intercuartílico", promedio = "acompañado de la desviación estándar",
+              valor_directo = "sin medida de dispersión")[[cfg$tipo_metrica]]
+    base <- if (is.na(cfg$anios_base)) "No aplica (valores anuales calculados por el científico)" else
+      paste0(cfg$anios_base, " años · la app elige los años: ",
+             if (cfg$anios_base == 5) "primeros 5 con ≥ 20 réplicas, en un rango de 10" else "primeros 10 con valor anual, en un rango de 20")
+    fila <- function(et, val) tags$p(class = "mb-2", tags$b(paste0(et, ": ")), val)
+    tagList(
+      fila("Estadístico anual", paste0(cfg$tipo_metrica_txt, " (", disp, ")")),
+      fila("Interpretación", cfg$tipo_interpretacion_txt),
+      fila("Línea base", base),
+      if (nzchar(cfg$sin_avp)) tags$p(class = "text-warning small", paste0("No se calculará el AVP: ", cfg$sin_avp, ".")),
+      ayuda(paste0("Definidos para ", cfg$codigo, " en la Referencia metodológica (Herramienta 1). ",
+                   "Si no coinciden con lo acordado, comuníquese con MigraMar.")))
+  })
+
   # Áreas: se filtran por país, tipo y, si el tipo los tiene, subtipo (ej. playa de anidación)
   areas_filtradas <- function(con_subtipo = TRUE) {
     are <- catalogo_rv()$areas
@@ -662,6 +695,13 @@ server <- function(input, output, session) {
     # Con catálogo: el id del indicador (hoja indicator) y su nombre se buscan por el código corto (único).
     codigo         <- if (is.null(catalogo_rv())) input$codigo else input$codigo_indicador
     meta_indicator <- if (is.null(catalogo_rv())) input$meta_indicator else lbl("indicadores", "codigo_corto", codigo, "indicator")
+    # PARÁMETROS METODOLÓGICOS: con catálogo vienen de la hoja indicator_species; sin catálogo, del paso 3.
+    par <- function(col, entrada) if (is.null(catalogo_rv())) entrada else as.character(lbl("indicadores", "codigo_corto", codigo, col))
+    tipo_metrica   <- par("estadistico_anual", input$tipo_metrica %||% "mediana")
+    interpretacion <- par("interpretacion", input$tipo_interpretacion %||% "A")
+    anios_base     <- suppressWarnings(as.integer(par("anios_linea_base", input$anios_base %||% "5")))   # NA si no aplica
+    sin_avp <- if (interpretacion == "por_definir") "la interpretación del indicador aún está por definir"
+               else if (is.na(anios_base)) "el indicador no usa línea base (valores anuales calculados por el científico)" else ""
     list(
       col_anio = input$col_anio, col_valor = input$col_valor,
       tipo_esfuerzo = input$tipo_esfuerzo, esf1 = input$esf1, esf2 = input$esf2,
@@ -673,10 +713,13 @@ server <- function(input, output, session) {
       indicador_txt = if (is.null(catalogo_rv())) meta_indicator else lbl("indicadores", "codigo_corto", codigo, "label_es_long"),
       eje_y = { e <- lbl("indicadores", "codigo_corto", codigo, "y_axis_es"); if (is.null(catalogo_rv()) || is.na(e)) input$unidad else e },
       area_txt = lbl("areas", "id", input$meta_area, "label_es"),
-      tipo_metrica = input$tipo_metrica,
-      tipo_metrica_txt = c(mediana = "Mediana", promedio = "Promedio", valor_directo = "Valor directo")[[input$tipo_metrica]],
-      tipo_interpretacion = input$tipo_interpretacion,
-      anios_base = as.integer(input$anios_base),
+      tipo_metrica = tipo_metrica,
+      tipo_metrica_txt = c(mediana = "Mediana", promedio = "Promedio", valor_directo = "Valor directo")[[tipo_metrica]],
+      tipo_interpretacion = interpretacion,
+      tipo_interpretacion_txt = c(A = "A · valores altos = condición favorable",
+                                  B = "B · valores altos = condición desfavorable",
+                                  por_definir = "Por definir")[[interpretacion]],
+      anios_base = anios_base, sin_avp = sin_avp,
       unidad = input$unidad, sitios = input$sitios, estacion = input$estacion
     )
   })
