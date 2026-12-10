@@ -35,7 +35,7 @@ Calcula el valor anual de su indicador y su evaluación AVP, y genera el archivo
 
 **Para probarla.** Un archivo con datos ficticios para ver cómo funciona la aplicación antes de usar sus propios datos.
 
-[Descargar datos de ejemplo (.csv)](descargas/ejemplo_ficticio_SLE-01_cocos_island.csv){.btn .btn-outline-secondary download="ejemplo_ficticio_SLE-01_cocos_island.csv"}
+[Descargar datos de ejemplo (.csv)](descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv){.btn .btn-outline-secondary download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv"}
 
 **Opcional: el código en R.** Para quien quiera revisar cómo se hacen los cálculos, paso a paso y comentado.
 

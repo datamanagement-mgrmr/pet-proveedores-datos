@@ -64,7 +64,7 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
     - `baseline_years`: "Rango de la línea base, del primer al último año (año inicial-año final). La línea base tiene 5 o 10 años efectivos según el indicador (Herramienta 1). Si hubo años sin datos o excluidos, el rango puede abarcar más años que los efectivos: por ejemplo, 2018-2023 con 5 años efectivos (sin 2020). Los años exactos se detallan en la columna `description`." Ejemplo `2018-2023`; vacío si aún no hay línea base.
     - Ejemplo de `description`: incluir "Años de línea base: 2018, 2019, 2021, 2022, 2023."
     - Revisar en la versión nueva: decía "redondeados a 3 decimales" (son 2), "valoeres" y un espacio faltante antes de "Los".
-6.  CSV de ejemplo (`descargas/ejemplo_ficticio_SLE-01_cocos_island.csv`): con la regla de 20 ya no calcula AVP con 5 años (≈ 8–14 réplicas por año). Darle ≥ 20 réplicas en al menos 5 años; área válida del catálogo nuevo.
+6.  ~~CSV de ejemplo~~: resuelto (10 dic). Nuevo `descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv` (Latin1): 2012–2025, 20–25 réplicas por año salvo 2015 (12) y 2020 (8), sin columnas del proveedor. Línea base de 5 años = 2012, 2013, 2014, 2016, 2017 (igual al ejemplo del readme del H2); aparecen las 5 categorías. Se genera con semilla fija (`mantenimiento/generar_datos_ficticios.R`). El CSV viejo (`…_cocos_island.csv`) se borra; `codigo/` (copia vieja) aún lo nombra.
 7.  Publicar: `actualizar_app.R`, `render word`, `render codigo-ejemplo`, `render`, Commit y Push.
 
 ## 6. Cambios de funcionalidad pendientes (app y código de ejemplo)
@@ -81,7 +81,6 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 ## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
 - **Valor directo anual y `analysis`:** por definir con expertos. La intención es aplicar AVP y GAMM también a los indicadores de pesca que el Kit trata como "valor directo anual" (como dice el indicators master). Por ahora la app pone `observado` si hay AVP y `no_analisis` si no hay línea base.
-- Datos ficticios nuevos (commit 4): sin columnas del proveedor (casi nadie las tiene y es información sensible).
 - **Indicadores y especies nuevos del catálogo** (`giant_manta`, `sailfish` y 9 indicadores de `indicator` sin renglón en `indicator_species`): aún no están en el indicators master ni tienen parámetros. No van en la Referencia por ahora; cuando se definan, agregar su `codigo_corto` en `indicator_species` y su fila en la Parte 2.
 - RTY-02 corresponde a `effective_population_size_based_on_genetics`, pero se deja sin id en `indicator_species` porque por ahora no es relevante.
 - Avisar a los ingenieros de la plataforma que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios (en el H4 del Kit ya se quitaron).

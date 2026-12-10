@@ -169,8 +169,8 @@ guardará en esa misma carpeta.
 if (interactive()) {
   ruta_archivo <- file.choose()
 } else {
-  file.copy("../descargas/ejemplo_ficticio_SLE-01_cocos_island.csv", ".", overwrite = TRUE)
-  ruta_archivo <- "ejemplo_ficticio_SLE-01_cocos_island.csv"
+  file.copy("../descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv", ".", overwrite = TRUE)
+  ruta_archivo <- "ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv"
 }
 
 cat("Archivo seleccionado:", ruta_archivo, "\n")

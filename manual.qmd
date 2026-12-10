@@ -97,7 +97,7 @@ La aplicación permite:
 
 -   **En RStudio.** Descargue el archivo app.R y el Catálogo de vocabulario desde [Herramientas](herramientas.qmd#sec-h3), guárdelos en una misma carpeta, abra app.R en RStudio y haga clic en "Run App".
 
-**ii)** Paso 1 · Datos: cargue su archivo de datos crudos (.csv). Si quiere probar la aplicación antes de usar sus datos, puede usar el [archivo de ejemplo](descargas/ejemplo_ficticio_SLE-01_cocos_island.csv){download="ejemplo_ficticio_SLE-01_cocos_island.csv"} (datos ficticios).
+**ii)** Paso 1 · Datos: cargue su archivo de datos crudos (.csv). Si quiere probar la aplicación antes de usar sus datos, puede usar el [archivo de ejemplo](descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv){download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv"} (datos ficticios).
 
 **iii)** Pasos 2 y 3 · Columnas e Indicador: indique qué columna de su archivo corresponde a cada dato y complete las opciones de su indicador.
 
