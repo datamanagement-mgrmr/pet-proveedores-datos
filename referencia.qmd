@@ -27,6 +27,7 @@ Todo esto se contempla y automatiza en la aplicación de cálculo (Herramienta 3
 | **Línea base de 5 años** | Para indicadores/especies con ≥20 eventos de monitoreo por año dentro de los primeros 5 años y años subsiguientes. Predefinido por indicador. |
 | **Línea base de 10 años** | Típico de indicadores de baja frecuencia, ej. 1 evento por temporada: anidación de tortugas marinas. Predefinido por indicador. |
 | **Si no se alcanza ningún umbral** | Se mantiene el cálculo del indicador anual simple hasta alcanzar el umbral mínimo requerido para construir la línea base. |
+| **Cómo eligen los años la aplicación y el código de R** | 5 años: los primeros 5 años con ≥20 réplicas, dentro de un rango de 10 años (si un año no llega a 20, se usa el siguiente). 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años. |
 
 ### 3. Elección de estadístico anual
 

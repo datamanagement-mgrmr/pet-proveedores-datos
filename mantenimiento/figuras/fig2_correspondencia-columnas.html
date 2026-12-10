@@ -1,0 +1,33 @@
+<!-- Fuente de la Fig. 2 del Manual. Para actualizarla: abrir en Chrome, ancho de ventana 1610 px,
+     y capturar el bloque principal a 2x (o con Playwright: locator(".w").screenshot, device_scale_factor=2). -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"DejaVu Sans",Arial,sans-serif;color:#1f2933}
+.w{width:1520px;padding:30px 45px}
+h1{font-size:38px;margin:0 0 6px} .sub{color:#5f6c7b;font-size:20px;margin-bottom:30px}
+.g{display:grid;grid-template-columns:390px 36px 480px 32px 470px;row-gap:12px;align-items:center}
+.hd{white-space:nowrap;font-size:22px;font-weight:700;border-bottom:2px solid #d5dde3;padding-bottom:10px}
+.c1,.c2,.c3{height:44px;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-sizing:border-box}
+.c1{background:#e6f3ef;border:2px solid #0f7a6c;font-size:19px} .c1 b{font-family:"DejaVu Sans Mono",monospace} .c1 span{color:#4b5563;font-size:17px}
+.c1.gris{background:#f1f5f9;border:2px dashed #cbd5e1;color:#94a3b8} .c1.gris span{color:#94a3b8}
+.c2{background:#f8fafc;border:1px solid #cbd5e1;font-size:17px;gap:10px} .c2.dash{border-style:dashed;justify-content:flex-start;gap:12px;color:#5f6c7b}
+.nw{white-space:nowrap}
+.dd{white-space:nowrap;border:1px solid #334155;border-radius:4px;padding:3px 10px;font-family:"DejaVu Sans Mono",monospace;font-size:14px;background:#fff}
+.c3{background:#0f7a6c;color:#fff;border-radius:24px;font-size:19px} .c3 span{font-size:14px;opacity:.9}
+.ar{color:#0f7a6c;font-size:22px;text-align:center;font-weight:700}
+.tag{background:#d9f0ea;color:#0f7a6c;font-weight:700;font-size:13px;padding:2px 7px;border-radius:4px}
+.leg{font-size:14px;color:#5f6c7b;line-height:1.7}
+.nota{font-size:16px;color:#5f6c7b;margin-top:14px}
+.box{background:#f1f5f9;border-radius:18px;padding:26px 30px;margin-top:30px} .box h3{margin:0 0 18px;font-size:24px}
+.cks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px 26px} .ck{display:flex;gap:14px;font-size:18px} .ck span{color:#5f6c7b;font-size:15px}
+.num{min-width:38px;height:38px;border-radius:50%;background:#0f7a6c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+</style></head><body><div class="w">
+<h1>Sus columnas, sus nombres: solo indique cuál es cuál</h1>
+<div class="sub">No necesita usar los nombres de la plantilla ni borrar columnas. Basta con indicar qué columna corresponde a cada variable mínima.</div>
+<div class="g">
+<div class="hd">1. Variables mínimas</div><div></div><div class="hd">2. Columnas de su archivo, como las tenga</div><div></div><div class="hd">3. Correspondencia</div>
+<div></div><div></div><div></div><div></div><div class="leg"><span class="tag">Ruta B</span> se elige en la aplicación (pasos 2 y 3)<br><span class="tag">Ruta A</span> se indica en la última columna de la hoja readme_crudos</div>
+<div class="c3"><b>Área de estudio</b><span>area · valor del Catálogo</span></div><div class="ar">=</div><div class="c1"><b>Isla_AMP</b><span>Isla del Coco</span></div><div class="ar">➜</div><div class="c2"><span class="nw">Paso 3 · Área</span><span class="dd">Parque Nacional Isla del Coco ▾</span></div><div class="c3"><b>Fecha</b><span>date · AAAA-MM-DD</span></div><div class="ar">=</div><div class="c1"><b>Fecha_muestreo</b><span>2024-03-12</span></div><div class="ar">➜</div><div class="c2 dash"><span class="tag">Ruta A</span> readme_crudos → Fecha_muestreo</div><div class="c3"><b>Día</b><span>day · DD</span></div><div class="ar">=</div><div class="c1"><b>Dia</b><span>12</span></div><div class="ar">➜</div><div class="c2 dash"><span class="tag">Ruta A</span> readme_crudos → Dia</div><div class="c3"><b>Mes</b><span>month · MM</span></div><div class="ar">=</div><div class="c1"><b>Mes</b><span>3</span></div><div class="ar">➜</div><div class="c2 dash"><span class="tag">Ruta A</span> readme_crudos → Mes</div><div class="c3"><b>Año</b><span>year · AAAA</span></div><div class="ar">=</div><div class="c1"><b>Year</b><span>2024</span></div><div class="ar">➜</div><div class="c2"><span class="nw">Paso 2 · Año</span><span class="dd">Year ▾</span></div><div></div><div></div><div class="c1 gris"><b>Estacion</b><span>E2</span></div><div></div><div></div><div class="c3"><b>Valor medido</b><span>value · unidades del Plan</span></div><div class="ar">=</div><div class="c1"><b>S_lewini_MaxN</b><span>4</span></div><div class="ar">➜</div><div class="c2"><span class="nw">Paso 2 · Valor medido</span><span class="dd">S_lewini_MaxN ▾</span></div><div class="c3"><b>Esfuerzo</b><span>effort_1 (+ effort_2)</span></div><div class="ar">=</div><div class="c1"><b>Tiempo_video_h</b><span>1.17</span></div><div class="ar">➜</div><div class="c2"><span class="nw">Paso 2 · Esfuerzo</span><span class="dd">Tiempo_video_h ▾</span></div><div></div><div></div><div class="c1 gris"><b>Profundidad_m</b><span>18</span></div><div></div><div></div><div></div><div></div><div class="c1 gris"><b>Observaciones</b><span>corriente fuerte</span></div><div></div><div></div>
+</div>
+<div class="nota">En gris: columnas que el cálculo no usa. Pueden quedarse en su archivo; no necesita borrarlas.</div>
+<div class="box"><h3>Antes de entregar, revise que:</h3><div class="cks"><div class="ck"><div class="num">1</div><div><b>Una fila = una réplica</b><br><span>Incluya las réplicas sin la especie (valor 0).</span></div></div><div class="ck"><div class="num">2</div><div><b>Un archivo por indicador y área</b><br><span>Solo los años, sitios y época acordados.</span></div></div><div class="ck"><div class="num">3</div><div><b>Nombres como en el Catálogo</b><br><span>Especie, indicador y área: columna id.</span></div></div><div class="ck"><div class="num">4</div><div><b>Archivo .csv, una sola tabla</b><br><span>Sin celdas combinadas, totales ni varias hojas.</span></div></div><div class="ck"><div class="num">5</div><div><b>Decimales con punto</b><br><span>Ej. 1.17, no 1,17. Día, mes y año por separado.</span></div></div><div class="ck"><div class="num">6</div><div><b>Esfuerzo mayor que 0</b><br><span>Valores en unidades del Plan. Vacío = sin dato.</span></div></div></div></div>
+</div></body></html>

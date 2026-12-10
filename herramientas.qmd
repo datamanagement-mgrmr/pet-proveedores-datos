@@ -17,7 +17,7 @@ Qué estadístico anual, medida de dispersión, tipo de interpretación, línea 
 
 ## Herramienta 2 · Plantillas de datos {#sec-h2}
 
-Un solo Excel con cuatro hojas: diccionario_crudos y datos_crudos (Ruta A), y diccionario_calculados y datos_calculados (Ruta B). Cada hoja de datos viene con su diccionario, que describe cada columna.
+Un solo Excel con cuatro hojas: readme_crudos y data_crudos (Ruta A), y readme_calculados y data_calculados (Ruta B). Cada hoja de datos viene con su readme, que describe cada columna.
 
 [Descargar Excel](descargas/H2_plantillas-datos.xlsx){.btn .btn-outline-primary download="H2_plantillas-datos.xlsx"}
 
@@ -43,7 +43,7 @@ Calcula el valor anual de su indicador y su evaluación AVP, y genera el archivo
 
 ## Herramienta 4 · Catálogo de vocabulario {#sec-h4}
 
-Los nombres aceptados de especies, indicadores, áreas de estudio y medidas de dispersión. Úselo para escribir estos datos siempre igual en sus archivos.
+Los nombres aceptados de especies, indicadores (con su código corto por especie, ej. SLE-01), áreas de estudio y medidas de dispersión. Use siempre la columna id de cada hoja: es el nombre exacto que reconoce Marine Manager.
 
 [Descargar Excel](descargas/H4_catalogo-vocabulario.xlsx){.btn .btn-outline-primary download="H4_catalogo-vocabulario.xlsx"}
 

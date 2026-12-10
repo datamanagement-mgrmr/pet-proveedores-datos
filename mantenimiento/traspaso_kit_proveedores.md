@@ -80,10 +80,14 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 
 ## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
+- **Varios propietarios del dato (futuro):** a veces hay colaboradores para un mismo indicador. Hoy `data_owner`, `data_owner_website`, `contact_name` y `contact_email` admiten uno solo; hay que definir con la plataforma cómo indicar varios.
 - **Valor directo anual y `analysis`:** por definir con expertos. La intención es aplicar AVP y GAMM también a los indicadores de pesca que el Kit trata como "valor directo anual" (como dice el indicators master). Por ahora la app pone `observado` si hay AVP y `no_analisis` si no hay línea base.
 - **Indicadores y especies nuevos del catálogo** (`giant_manta`, `sailfish` y 9 indicadores de `indicator` sin renglón en `indicator_species`): aún no están en el indicators master ni tienen parámetros. No van en la Referencia por ahora; cuando se definan, agregar su `codigo_corto` en `indicator_species` y su fila en la Parte 2.
 - RTY-02 corresponde a `effective_population_size_based_on_genetics`, pero se deja sin id en `indicator_species` porque por ahora no es relevante.
 - Avisar a los ingenieros de la plataforma que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios (en el H4 del Kit ya se quitaron).
+- Figuras del Manual (10 dic): Fig. 2 (correspondencia de columnas) se rehízo desde `mantenimiento/figuras/fig2_correspondencia-columnas.html` (abrir en el navegador y capturar a 2x); Fig. 3 se rehará en el commit de parámetros predefinidos (capturas de la app final). Fig. 1 sigue vigente.
+- **Parámetros predefinidos por indicador (commit 6):** estadístico anual, interpretación y duración de la línea base irán como columnas de `indicator_species` (H4), tomados de la Referencia; la app los muestra sin dejar cambiarlos y el proveedor solo escribe la unidad. Decisiones (10 dic): interpretación "Por definir" (8) → no se calcula AVP; línea base "No aplica (modelo poblacional propio)" (4, CMR) → solo valores anuales, sin AVP ni modelo (`no_analisis`); indicadores nuevos sin código corto siguen fuera de la app. El código de R de ejemplo sigue con parámetros escritos a mano.
+- **Presentación (`descargas/presentacion-kit.pptx` y `.pdf`) desactualizada** (diapositivas 3, 6, 7, 9 y 10: hojas viejas, app "pendiente en línea", capturas viejas). Commit aparte antes de publicar.
 - Guía interna: la Fig. 2 (recorrido de un cambio) puede mostrar el orden viejo (generar antes del commit); revisar la imagen.
 - ~~H4: área duplicada, 11 áreas 12NM sin `label_en`~~: resuelto en el H4 nuevo.
 - Manual y Términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
