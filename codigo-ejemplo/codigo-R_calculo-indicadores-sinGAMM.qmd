@@ -854,14 +854,19 @@ texto_fuente_datos <- paste0(meta_institucion, if (!is.na(meta_web)) paste0(" ("
                              " · Contacto: ", meta_dueno)
 
 # 3. Gráfico como en Marine Manager: línea base sombreada, todos los años con su color AVP
+# Años dentro del rango de la línea base que no son años efectivos (no cumplen el mínimo de réplicas):
+# se dibujan con un punto vacío
+no_efectivo <- if (avp_ok) datos_rep$Anio > min(anios_base_sel) & datos_rep$Anio < max(anios_base_sel) &
+                 !datos_rep$Anio %in% anios_base_sel else rep(FALSE, nrow(datos_rep))
 grafico_mm <- ggplot(datos_rep, aes(x = Anio, y = Valor_Anual)) +
-  { if (avp_ok) list(   # sombrea los años de línea base, si ya hay línea base
-    annotate("rect", xmin = anios_base_sel - 0.5, xmax = anios_base_sel + 0.5,
+  { if (avp_ok) list(   # sombrea de forma continua del primer al último año de línea base
+    annotate("rect", xmin = min(anios_base_sel) - 0.5, xmax = max(anios_base_sel) + 0.5,
              ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6),
-    annotate("text", x = mean(anios_base_sel), y = Inf, vjust = 1.5,
+    annotate("text", x = mean(range(anios_base_sel)), y = Inf, vjust = 1.5,
              label = "Línea base", size = 3, color = "grey40")) } +
   geom_line(color = "grey70", linewidth = 0.5) +
-  geom_point(aes(color = Categoria), size = 3) +
+  geom_point(data = datos_rep[!no_efectivo, ], aes(color = Categoria), size = 3) +
+  geom_point(data = datos_rep[no_efectivo, ], shape = 21, fill = "white", color = "grey60", size = 3, stroke = 1) +
   scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
   scale_x_continuous(breaks = datos_rep$Anio) +
   labs(x = NULL, y = meta_unidad) +

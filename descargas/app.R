@@ -288,14 +288,19 @@ grafico_avp <- function(r, cfg) {
 }
 
 grafico_marine_manager <- function(r, cfg) {
+  # Años dentro del rango de la línea base que no son años efectivos (no cumplen el mínimo de réplicas):
+  # se dibujan con un punto vacío
+  no_efectivo <- if (r$avp_ok) r$anual$Anio > min(r$base_anios) & r$anual$Anio < max(r$base_anios) &
+                   !r$anual$Anio %in% r$base_anios else rep(FALSE, nrow(r$anual))
   ggplot(r$anual, aes(x = Anio, y = Valor_Anual)) +
-    { if (r$avp_ok) list(   # sombrea los años de línea base, si ya hay línea base
-      annotate("rect", xmin = r$base_anios - 0.5, xmax = r$base_anios + 0.5,
+    { if (r$avp_ok) list(   # sombrea de forma continua del primer al último año de línea base
+      annotate("rect", xmin = min(r$base_anios) - 0.5, xmax = max(r$base_anios) + 0.5,
                ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6),
-      annotate("text", x = mean(r$base_anios), y = Inf, vjust = 1.5,
+      annotate("text", x = mean(range(r$base_anios)), y = Inf, vjust = 1.5,
                label = "Línea base", size = 3, color = "grey40")) } +
     geom_line(color = "grey70", linewidth = 0.5) +
-    geom_point(aes(color = Categoria), size = 3) +
+    geom_point(data = r$anual[!no_efectivo, ], aes(color = Categoria), size = 3) +
+    geom_point(data = r$anual[no_efectivo, ], shape = 21, fill = "white", color = "grey60", size = 3, stroke = 1) +
     scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
     scale_x_continuous(breaks = r$anual$Anio) +
     labs(x = NULL, y = cfg$eje_y) +
