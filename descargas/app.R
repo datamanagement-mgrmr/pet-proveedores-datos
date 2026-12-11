@@ -288,10 +288,6 @@ grafico_avp <- function(r, cfg) {
 }
 
 grafico_marine_manager <- function(r, cfg) {
-  # Años dentro del rango de la línea base que no son años efectivos (no cumplen el mínimo de réplicas):
-  # se dibujan con un punto vacío
-  no_efectivo <- if (r$avp_ok) r$anual$Anio > min(r$base_anios) & r$anual$Anio < max(r$base_anios) &
-                   !r$anual$Anio %in% r$base_anios else rep(FALSE, nrow(r$anual))
   ggplot(r$anual, aes(x = Anio, y = Valor_Anual)) +
     { if (r$avp_ok) list(   # sombrea de forma continua del primer al último año de línea base
       annotate("rect", xmin = min(r$base_anios) - 0.5, xmax = max(r$base_anios) + 0.5,
@@ -299,8 +295,7 @@ grafico_marine_manager <- function(r, cfg) {
       annotate("text", x = mean(range(r$base_anios)), y = Inf, vjust = 1.5,
                label = "Línea base", size = 3, color = "grey40")) } +
     geom_line(color = "grey70", linewidth = 0.5) +
-    geom_point(data = r$anual[!no_efectivo, ], aes(color = Categoria), size = 3) +
-    geom_point(data = r$anual[no_efectivo, ], shape = 21, fill = "white", color = "grey60", size = 3, stroke = 1) +
+    geom_point(aes(color = Categoria), size = 3) +
     scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
     scale_x_continuous(breaks = r$anual$Anio) +
     labs(x = NULL, y = cfg$eje_y) +
@@ -323,7 +318,7 @@ texto_dispersion <- function(cfg) {
 texto_fuente <- function(r, cfg) {
   paste0("Este indicador se calcula con datos tomados en ", cfg$sitios, " (", cfg$area_txt, "), durante ",
          cfg$estacion, ", entre ", min(r$anual$Anio), " y ", max(r$anual$Anio), ". ",
-         "Años de línea base: ", r$base_txt, ". ",
+         if (r$avp_ok) paste0("Años de línea base: ", r$base_txt, ". "),
          texto_dispersion(cfg), " Los valores se expresan en ", cfg$unidad, ".")
 }
 # "Fuente de datos" como la mostrará la plataforma (columnas data_owner, data_owner_website y contact_name)
@@ -372,7 +367,7 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
   escribir(paste0(cfg$especie_txt, " · ", cfg$indicador_txt), 10, TRUE)
   print(grafico_marine_manager(r, cfg), vp = viewport(x = 0.5, y = y_pos, width = 0.88, height = 0.33, just = "top"))
   y_pos <- y_pos - 0.345
-  escribir(paste0("Modelo: ", texto_modelo(r)), 9.5)
+  escribir(paste0("Análisis: ", texto_modelo(r)), 9.5)
   escribir(paste0("Comentarios: ", texto_fuente(r, cfg)), 9.5)
   escribir(paste0("Fuente de datos: ", texto_fuente_datos(r)), 9.5)
   escribir("Vista aproximada: el diseño final en Marine Manager puede variar.", 8.5, color = "#4a6572")
@@ -402,7 +397,7 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
     paste0("Sitio(s) de muestreo: ", cfg$sitios),
     paste0("Estación o época de muestreo: ", cfg$estacion),
     paste0("Periodo con datos: ", min(r$anual$Anio), "-", max(r$anual$Anio), " (", nrow(r$anual), " años)"),
-    paste0("Años de línea base: ", r$base_txt),
+    if (r$avp_ok) paste0("Años de línea base: ", r$base_txt),
     paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion_txt),
     paste0("Propietario del dato: ", r$meta_institucion, if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else ""),
     paste0("Punto de contacto: ", r$meta_dueno),
@@ -460,12 +455,12 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
 ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
 
 ui <- page_navbar(
-  title = "Cálculo de indicadores · MigraMar",
+  title = "Cálculo de indicadores · Plan Regional de Monitoreo PET",
   id = "pasos",
   theme = bs_theme(version = 5, primary = "#0b4f6c",
                    base_font = font_collection("Segoe UI", "system-ui", "Roboto", "Arial", "sans-serif")),
   header = tags$style(HTML("
-    .paso-intro { max-width: 900px; }
+    .paso-intro { max-width: 1250px; }
     .msj-ok { color: #2e7d5b; } .msj-aviso { color: #a35d00; } .msj-error { color: #b3261e; font-weight: 600; }
     .tabla-chica table { font-size: .9rem; }
   ")),
@@ -536,7 +531,7 @@ ui <- page_navbar(
       ),
       card(card_header("Especificaciones del muestreo (aparecerán en Marine Manager)"),
         layout_columns(col_widths = c(6, 6),
-          textInput("sitios", "Sitio(s) centinela específico de muestreo**", placeholder = "Ej. los sitios Manuelita, Dirty Rock y Alcyone"),
+          textInput("sitios", "Sitio(s) centinela específico de muestreo**", placeholder = "Ej. el sitio Roca Sucia"),
           textInput("estacion", "Estación, época o meses de muestreo**", placeholder = "Ej. la época seca (marzo a mayo)")),
         ayuda("Escríbalos como completarían la frase: “Este indicador se calcula con datos tomados en ___, durante ___”.")
       )
@@ -553,7 +548,10 @@ ui <- page_navbar(
     )
   ),
   nav_spacer(),
-  nav_item(tags$span(class = "text-muted small", "Herramienta 3 · Plan Regional de Monitoreo PET"))
+  nav_item(tags$a(href = "https://drive.google.com/file/d/1-G_F7ugj53-c2q_byFD15HCKHz8Bs5O3/view", target = "_blank", "Plan Regional de Monitoreo ↗")),
+  # Logos: se cargan desde el sitio del Kit; si no hay internet, simplemente no se muestran
+  nav_item(tags$img(src = "https://datamanagement-mgrmr.github.io/pet-proveedores-datos/images/logos_organizaciones.png", height = "56px", alt = "CMAR, MigraMar, Bezos Earth Fund y Rewild",
+                    onerror = "this.style.display='none'"))
 )
 
 # 8. Servidor: lo que hace la app en cada paso -----------------------------------
@@ -625,7 +623,13 @@ server <- function(input, output, session) {
         uiOutput("ui_filtro_subtipo"),
         selectizeInput("meta_area", "Área", choices = NULL,
                        options = list(placeholder = "Escriba para buscar…")),
-        ayuda("Filtre por país y tipo de área, o escriba para buscar. ¿Su área no aparece? Comuníquese con el enlace técnico para agregarla al catálogo.")
+        tags$div(class = "text-muted small mb-2",
+          tags$b("¿Cómo encontrar su área?"), " Use los filtros País y Tipo de área, o escriba parte del nombre en la casilla Área.",
+          tags$ul(class = "mb-1",
+            tags$li("Áreas marinas protegidas: en Tipo de área elija «Área marina protegida»."),
+            tags$li("Biorregiones, islas, playas de anidación, montes submarinos y mares territoriales: en Tipo de área elija «Sitio de estudio» y luego el Subtipo."),
+            tags$li("Muchos sitios llevan en su nombre el área protegida en la que están. Por ejemplo, deje los filtros en «Todos» y escriba Galápagos en la casilla Área: verá la Reserva Marina de Galápagos, sus biorregiones y sus playas de anidación.")),
+          "La lista completa está en el Catálogo de vocabulario (Herramienta 4, hoja area). ¿Su área no aparece? Comuníquese con el enlace técnico para agregarla al catálogo.")
       )
     }
   })
@@ -657,16 +661,16 @@ server <- function(input, output, session) {
     disp <- c(mediana = "acompañada del rango intercuartílico", promedio = "acompañado de la desviación estándar",
               valor_directo = "sin medida de dispersión")[[cfg$tipo_metrica]]
     base <- if (is.na(cfg$anios_base)) "No aplica (valores anuales calculados por el científico)" else
-      paste0(cfg$anios_base, " años · la app elige los años: ",
-             if (cfg$anios_base == 5) "primeros 5 con ≥ 20 réplicas, en un rango de 10" else "primeros 10 con valor anual, en un rango de 20")
+      paste0(cfg$anios_base, " años · la app elige los ",
+             if (cfg$anios_base == 5) "primeros 5 años que cumplan con ≥ 20 réplicas, dentro de un rango de 10 años"
+             else "primeros 10 años que tengan valor anual, dentro de un rango de 20 años")
     fila <- function(et, val) tags$p(class = "mb-2", tags$b(paste0(et, ": ")), val)
     tagList(
       fila("Estadístico anual", paste0(cfg$tipo_metrica_txt, " (", disp, ")")),
       fila("Interpretación", cfg$tipo_interpretacion_txt),
       fila("Línea base", base),
       if (nzchar(cfg$sin_avp)) tags$p(class = "text-warning small", paste0("No se calculará el AVP: ", cfg$sin_avp, ".")),
-      ayuda(paste0("Definidos para ", cfg$codigo, " en la Referencia metodológica (Herramienta 1). ",
-                   "Si no coinciden con lo acordado, comuníquese con MigraMar.")))
+      ayuda(paste0("Definidos para ", cfg$codigo, " en la Referencia metodológica (Herramienta 1).")))
   })
 
   # Áreas: se filtran por país, tipo y, si el tipo los tiene, subtipo (ej. playa de anidación)
@@ -762,16 +766,21 @@ server <- function(input, output, session) {
   output$bloque_resultados <- renderUI({
     r <- resultado(); req(isTRUE(r$ok))
     tagList(
-      layout_columns(col_widths = c(3, 3, 3, 3),
-        value_box("P10", f2(r$P10, 3)), value_box("P25", f2(r$P25, 3)),
-        value_box("P50 (mediana)", f2(r$P50, 3)), value_box("P75", f2(r$P75, 3))),
-      card(card_header(paste0("Indicador anual · línea base: ", r$base_txt)),
+      if (r$avp_ok) tagList(
+        tags$h5("Umbrales de comparación: percentiles de la línea base"),
+        ayuda(paste0("Se calculan con los valores de los años de línea base (", r$base_txt, "). ",
+                     "El valor de cada año se compara con estos umbrales para asignarle su categoría: ",
+                     "Crítico, Alerta, Estable, Bueno o Muy bueno.")),
+        layout_columns(col_widths = c(3, 3, 3, 3),
+          value_box("P10", f2(r$P10, 3)), value_box("P25", f2(r$P25, 3)),
+          value_box("P50 (mediana)", f2(r$P50, 3)), value_box("P75", f2(r$P75, 3)))),
+      card(card_header(if (r$avp_ok) paste0("Indicador anual · línea base: ", r$base_txt) else "Indicador anual"),
            plotOutput("grafico", height = "420px")),
       card(card_header("Valores por año (RIC = rango intercuartílico · DE = desviación estándar)"),
            div(class = "tabla-chica", tableOutput("tabla_anual"))),
       layout_columns(col_widths = c(12),
         card(card_header("Así aparecerá en Marine Manager (texto)"),
-             p(tags$b("Modelo: "), texto_modelo(r)),
+             p(tags$b("Análisis: "), texto_modelo(r)),
              p(tags$b("Comentarios: "), texto_fuente(r, configuracion())),
              p(tags$b("Fuente de datos: "), texto_fuente_datos(r)),
              tags$hr(),

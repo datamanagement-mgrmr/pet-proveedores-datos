@@ -104,7 +104,7 @@ La aplicación permite:
 **iv)** Paso 3 · Indicador: elija su especie, su indicador y su área, y escriba la unidad de medida de sus datos y las especificaciones del muestreo.
 
 -   La especie, el indicador y el área se eligen de listas tomadas del Catálogo de vocabulario (Herramienta 4). Para encontrar su área más rápido, filtre por país y tipo de área.
--   Al elegir su indicador, la aplicación muestra sus parámetros metodológicos (estadístico anual, interpretación y duración de la línea base) tal como están definidos en la [Referencia metodológica](referencia.qmd#sec-parte2). No tiene que elegirlos; si no coinciden con lo acordado, comuníquese con MigraMar.
+-   Al elegir su indicador, la aplicación muestra sus parámetros metodológicos (estadístico anual, interpretación y duración de la línea base) tal como están definidos en la [Referencia metodológica](referencia.qmd#sec-parte2). No tiene que elegirlos.
 -   La aplicación elige sola los años de la línea base. Si la interpretación de su indicador aún está por definir, o si su indicador no usa línea base, la aplicación reporta solo los valores anuales, sin AVP.
 
 **v)** Paso 4 · Resultados: haga clic en "Calcular indicador" y revise los mensajes, el gráfico y las tablas.

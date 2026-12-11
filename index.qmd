@@ -8,15 +8,7 @@ Aquí encontrará siempre la versión más actualizada del Manual y de las herra
 
 La forma de calcular y evaluar los indicadores (línea base, percentiles y categorías del Ámbito de Variación Permisible) se describe en el capítulo de cálculos del Plan Regional de Monitoreo. Le recomendamos leerlo para entender la metodología antes de preparar sus datos.
 
-::: callout-warning
-## Pendiente
-
-El enlace al capítulo diagramado del Plan se agregará aquí próximamente.
-:::
-
-<!-- Cuando esté listo, reemplace el aviso anterior por un enlace, por ejemplo:
-[Leer el capítulo de cálculos del Plan](descargas/plan-monitoreo_capitulo-calculos.pdf){.btn .btn-primary target="_blank"}
--->
+[Leer el Plan Regional de Monitoreo](https://drive.google.com/file/d/1-G_F7ugj53-c2q_byFD15HCKHz8Bs5O3/view){.btn .btn-primary target="_blank"}
 
 ## Cómo usar este sitio
 

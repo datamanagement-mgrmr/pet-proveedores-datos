@@ -305,7 +305,7 @@ meta_area           <- "parque_nacional_isla_coco"
 # Describa en pocas palabras dónde y cuándo se tomaron los datos usados en el cálculo.
 # Estos textos aparecerán en Marine Manager junto a su indicador.
 
-meta_sitios         <- "los sitios Manuelita, Dirty Rock y Alcyone"   # sitio(s) de muestreo
+meta_sitios         <- "el sitio Roca Sucia"                          # sitio(s) de muestreo
 meta_estacion       <- "la época seca (marzo a mayo)"                  # estación o época de muestreo
 meta_unidad         <- "MaxN/hora"                                    # unidad del valor anual
 
@@ -752,7 +752,7 @@ texto_dispersion <- switch(tipo_metrica,
 texto_fuente <- paste0(
   "Este indicador se calcula con datos tomados en ", meta_sitios, " (", meta_area, "), durante ",
   meta_estacion, ", entre ", min(indicador_anual$Anio), " y ", max(indicador_anual$Anio), ". ",
-  "Años de línea base: ", base_txt, ". ",
+  if (avp_ok) paste0("Años de línea base: ", base_txt, ". "),
   texto_dispersion, " Los valores se expresan en ", meta_unidad, ".")
 
 tabla_1_AVP_control$description <- texto_fuente
@@ -854,10 +854,6 @@ texto_fuente_datos <- paste0(meta_institucion, if (!is.na(meta_web)) paste0(" ("
                              " · Contacto: ", meta_dueno)
 
 # 3. Gráfico como en Marine Manager: línea base sombreada, todos los años con su color AVP
-# Años dentro del rango de la línea base que no son años efectivos (no cumplen el mínimo de réplicas):
-# se dibujan con un punto vacío
-no_efectivo <- if (avp_ok) datos_rep$Anio > min(anios_base_sel) & datos_rep$Anio < max(anios_base_sel) &
-                 !datos_rep$Anio %in% anios_base_sel else rep(FALSE, nrow(datos_rep))
 grafico_mm <- ggplot(datos_rep, aes(x = Anio, y = Valor_Anual)) +
   { if (avp_ok) list(   # sombrea de forma continua del primer al último año de línea base
     annotate("rect", xmin = min(anios_base_sel) - 0.5, xmax = max(anios_base_sel) + 0.5,
@@ -865,8 +861,7 @@ grafico_mm <- ggplot(datos_rep, aes(x = Anio, y = Valor_Anual)) +
     annotate("text", x = mean(range(anios_base_sel)), y = Inf, vjust = 1.5,
              label = "Línea base", size = 3, color = "grey40")) } +
   geom_line(color = "grey70", linewidth = 0.5) +
-  geom_point(data = datos_rep[!no_efectivo, ], aes(color = Categoria), size = 3) +
-  geom_point(data = datos_rep[no_efectivo, ], shape = 21, fill = "white", color = "grey60", size = 3, stroke = 1) +
+  geom_point(aes(color = Categoria), size = 3) +
   scale_color_manual(values = colores_avp, drop = FALSE, name = NULL, na.value = "grey60") +
   scale_x_continuous(breaks = datos_rep$Anio) +
   labs(x = NULL, y = meta_unidad) +
@@ -902,7 +897,7 @@ titulo("Así aparecerá su indicador en Marine Manager")
 escribir(paste0(meta_species, " · ", meta_indicator), 10, TRUE)
 print(grafico_mm, vp = viewport(x = 0.5, y = y_pos, width = 0.88, height = 0.33, just = "top"))
 y_pos <- y_pos - 0.345
-escribir(paste0("Modelo: ", texto_modelo), 9.5)
+escribir(paste0("Análisis: ", texto_modelo), 9.5)
 escribir(paste0("Comentarios: ", texto_fuente), 9.5)
 escribir(paste0("Fuente de datos: ", texto_fuente_datos), 9.5)
 escribir("Vista aproximada: el diseño final en Marine Manager puede variar.", 8.5, color = "#4a6572")
@@ -934,7 +929,7 @@ ficha <- c(
   paste0("Estación o época de muestreo: ", meta_estacion),
   paste0("Periodo con datos: ", min(datos_rep$Anio), "-", max(datos_rep$Anio),
          " (", nrow(datos_rep), " años)"),
-  paste0("Línea base: ", base_txt),
+  if (avp_ok) paste0("Línea base: ", base_txt),
   paste0("Estadístico anual: ", tipo_metrica, " (", meta_unidad, ") · Interpretación: ", tipo_interpretacion),
   paste0("Propietario del dato: ", meta_institucion,
          if (!is.na(meta_web)) paste0(" (", meta_web, ")") else ""),
