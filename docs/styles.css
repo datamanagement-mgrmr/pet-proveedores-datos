@@ -27,3 +27,14 @@ td:first-child strong { white-space: nowrap; }
 
 /* Logos de las tres organizaciones en el menú lateral, a lo ancho */
 .sidebar-logo { max-height: none !important; width: 100%; }
+
+/* Las dos rutas del Manual, lado a lado */
+.rutas .column:not([style*="4%"]) { background: #f1f6f6; border-radius: 8px; padding: 0.9rem 1.1rem 0.3rem; }
+.rutas { margin-bottom: 1rem; }
+.rutas ol { padding-left: 1.2rem; margin-bottom: 0.6rem; }
+
+/* Manual y Herramientas: el contenido de cada sección con un poco de sangría bajo su título */
+main:has(#sec-manual) section.level2,
+main:has(#sec-herramientas) section.level2 { padding-left: 1.25rem; }
+main:has(#sec-manual) section.level2 > h2,
+main:has(#sec-herramientas) section.level2 > h2 { margin-left: -1.25rem; }

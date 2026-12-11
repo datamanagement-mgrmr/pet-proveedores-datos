@@ -88,7 +88,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./manual.html"><span class="chapter-title">Manual para proveedores de datos</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./manual.html"><span class="chapter-title">Manual</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
@@ -128,7 +128,7 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./manual.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Manual para proveedores de datos</span></a>
+  <a href="./manual.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Manual</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -184,7 +184,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><em>Pasos operativos · Versión del 27 de octubre de 2026</em></p>
+<p><em>Pasos operativos · Versión del 11 de diciembre de 2026</em></p>
 <p>Este manual resume, en pasos concretos, lo que debe hacer para entregarnos sus datos. Para el detalle completo de la metodología, consulte el Plan Regional de Monitoreo.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -201,59 +201,36 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <section id="etapa-1-antes-de-empezar" class="level2">
 <h2 class="anchored" data-anchor-id="etapa-1-antes-de-empezar">Etapa 1 · Antes de empezar</h2>
-<p><strong>1.</strong> Ubique la carpeta que MigraMar le compartió para entregar sus datos (su carpeta de recepción).</p>
-<p><strong>2.</strong> Decida su ruta:</p>
-<ul>
-<li><strong>Ruta A: usted entrega datos crudos</strong> (tal como los recolectó en campo, ya depurados y cumpliendo los requisitos del punto 4) y MigraMar calcula el indicador.</li>
-<li><strong>Ruta B: usted calcula su propio indicador</strong>, con la aplicación de cálculo que le facilita MigraMar o con su propio método, y entrega el resultado ya calculado.</li>
-</ul>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Ruta A · datos crudos</th>
-<th>Ruta B · datos calculados</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Archivo que entrega</strong></td>
-<td>Datos crudos con columnas mínimas y filtradas para cada indicador (ver punto 4)</td>
-<td>Datos en formato de la Plantilla de datos calculados</td>
-</tr>
-<tr class="even">
-<td><strong>Diccionario de columnas</strong></td>
-<td>Sí, debe incluirlo (ver ejemplo en la Plantilla de datos)</td>
-<td>No es necesario</td>
-</tr>
-<tr class="odd">
-<td><strong>Debe usar la aplicación de cálculo (Herramienta 3)</strong></td>
-<td>No</td>
-<td>Sí</td>
-</tr>
-<tr class="even">
-<td><strong>Quién calcula el indicador</strong></td>
-<td>MigraMar, pero se generará un reporte que debe verificar antes de publicar en Marine Manager</td>
-<td>Usted</td>
-</tr>
-<tr class="odd">
-<td><strong>Qué herramientas requiero revisar</strong></td>
-<td>Herramientas 1, 2 y 4</td>
-<td>Herramientas 1, 2, 3 y 4</td>
-</tr>
-</tbody>
-</table>
+<p><strong>1.</strong> Si MigraMar le compartió una carpeta para entregar sus datos, ubíquela. Si no tiene una, podrá enviarlos por correo.</p>
+<p><strong>2.</strong> Decida su ruta. La diferencia es quién calcula el indicador:</p>
+<div class="columns rutas">
+<div class="column" style="width:48%;">
+<p><strong>Ruta A · Usted entrega sus datos crudos</strong></p>
+<ol type="1">
+<li>Prepara su archivo, ya depurado (Etapa 2), y le indica a MigraMar qué columna es cuál (<a href="#sec-ruta-a">paso 6A</a>).</li>
+<li>Lo entrega a MigraMar.</li>
+<li>MigraMar calcula el indicador y le envía un reporte.</li>
+<li>Usted revisa el reporte y confirma.</li>
+</ol>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p><strong>Ruta B · Usted calcula su indicador</strong></p>
+<ol type="1">
+<li>Prepara su archivo, ya depurado (Etapa 2).</li>
+<li>Calcula con la aplicación o con su propio código (<a href="#sec-ruta-b">paso 6B</a>).</li>
+<li>Revisa el reporte que genera la aplicación.</li>
+<li>Entrega a MigraMar el resultado y el reporte.</li>
+</ol>
+</div>
+</div>
+<p>Las dos rutas terminan igual: su indicador publicado en Marine Manager, con su institución como fuente de los datos.</p>
 <p><strong>3.</strong> Descargue de la <a href="./herramientas.html">Caja de herramientas</a> lo que le corresponda (<a href="#fig-kit" class="quarto-xref">Fig.&nbsp;<span>1</span></a>):</p>
 <ul>
 <li><strong>Herramienta 1: Referencia metodológica.</strong> Le dice qué especificaciones aplican a su indicador; la necesitará para completar sus datos y, si le corresponde, para configurar la aplicación de cálculo para su indicador específico.</li>
-<li><strong>Herramienta 2: Plantillas de datos.</strong> Un solo Excel con las hojas diccionario_crudos, datos_crudos, diccionario_calculados y datos_calculados; útil para ambas rutas.</li>
+<li><strong>Herramienta 2: Plantillas de datos.</strong> Un solo Excel con las hojas readme_crudos, data_crudos, readme_calculados y data_calculados; útil para ambas rutas.</li>
 <li><strong>Herramienta 3: Aplicación de cálculo.</strong> Solo Ruta B. Si le interesa revisar la programación, puede <a href="descargas/codigo-R_calculo-indicadores-sinGAMM.html" target="_blank">leer el código en R</a> (opcional).</li>
-<li><strong>Herramienta 4: Catálogo de vocabulario controlado.</strong> Siempre (nombres exactos de especie, indicador y sitio).</li>
+<li><strong>Herramienta 4: Catálogo de vocabulario controlado.</strong> Siempre: de aquí salen los nombres de especie, indicador y área que elige en la aplicación y que usa para nombrar su archivo (Etapa 3). Si calcula con su propio código, también los necesita para llenar la plantilla de datos calculados.</li>
 </ul>
 <div id="fig-kit" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Esquema del kit: el Manual y las Herramientas 1 a 4.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -272,7 +249,9 @@ Fig.&nbsp;1: Qué trae el kit de herramientas: el Manual y las cuatro herramient
 <ul>
 <li>Proveer todo su historial de datos en <strong>un solo archivo por indicador y área de estudio acordado</strong>. Debe filtrar sus datos para incluir solamente los datos que fueron colectados año tras año de forma consistente y bajo un mismo estándar; por lo tanto, el archivo debe incluir solo el rango de años, las estaciones del año y los sitios acordados con MigraMar.</li>
 </ul>
-<p><strong>5.</strong> Revise su archivo antes de continuar, independientemente de si toma la Ruta A o B:</p>
+<p><strong>5.</strong> Revise la calidad de su archivo antes de usar la aplicación o de entregarlo, sea Ruta A o B. Empiece por estas cinco preguntas:</p>
+<p><img src="images/revision-calidad.png" class="img-fluid" alt="Cinco preguntas de revisión: ¿está completo?, ¿es consistente?, ¿los valores son posibles?, ¿hay filas repetidas? y ¿vacío o cero?, cada una con un truco para revisarla en Excel."></p>
+<p>Y luego confirme cada punto de esta lista:</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -288,24 +267,38 @@ Fig.&nbsp;1: Qué trae el kit de herramientas: el Manual y las cuatro herramient
 </div>
 <p><strong>Contenido del archivo</strong></p>
 <ul class="task-list">
-<li><label><input type="checkbox">Un solo archivo por indicador y área de estudio, sin filas de otras especies, indicadores o áreas.</label></li>
+<li><label><input type="checkbox">Un solo archivo por indicador y área de estudio.</label></li>
 <li><label><input type="checkbox">Una fila por réplica, incluidas las réplicas en que la especie no se observó (valor 0).</label></li>
-<li><label><input type="checkbox">Los datos de todos los años se tomaron con el mismo método, en los mismos sitios y en la misma época, como se acordó con MigraMar.</label></li>
-<li><label><input type="checkbox">Tiene el mínimo de réplicas por año que indica la Referencia metodológica (Herramienta 1) para su indicador.</label></li>
-<li><label><input type="checkbox">Están todas las columnas obligatorias (<a href="#fig-columnas" class="quarto-xref">Fig.&nbsp;<span>2</span></a> y hoja diccionario_crudos de la Herramienta 2), incluidos los datos del proveedor: institución propietaria y punto de contacto. Si no los tiene en el archivo, puede escribirlos en la aplicación.</label></li>
+<li><label><input type="checkbox">Solo los datos monitoreados de forma consistente: los años, sitios y época del año acordados con MigraMar, tomados siempre con el mismo método. Si su archivo mezcla otros sitios, meses o especies en sus filas, quite esas filas.</label></li>
+<li><label><input type="checkbox">Si cada especie está en su propia columna (una columna con el valor medido de cada especie), no necesita quitar las demás columnas: solo indique cuál corresponde a su especie (en la aplicación de cálculo en la Ruta B, o en la hoja readme_crudos en la Ruta A).</label></li>
+<li><label><input type="checkbox">Están todas las columnas de variable mínimas obligatorias (<a href="#fig-columnas" class="quarto-xref">Fig.&nbsp;<span>2</span></a> y hoja readme_crudos de la Herramienta 2). Los datos del proveedor (institución propietaria y punto de contacto) no necesitan ir en el archivo: se escriben en la aplicación o se envían a MigraMar junto con los datos.</label></li>
 </ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Indicadores basados en recapturas o reavistamientos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si su indicador se basa en foto-identificación, reavistamientos o tasas de crecimiento, escriba a MigraMar antes de preparar el archivo: el formato se acuerda caso por caso.</p>
+</div>
+</div>
 <p><strong>Formato</strong></p>
 <ul class="task-list">
 <li><label><input type="checkbox">Archivo .csv con una sola tabla y una sola fila de encabezado: sin celdas combinadas, filas de totales ni varias hojas.</label></li>
 <li><label><input type="checkbox">Decimales con punto, no con coma.</label></li>
 <li><label><input type="checkbox">Día, mes y año en columnas separadas.</label></li>
-<li><label><input type="checkbox">Nombres de especie, indicador y sitio escritos siempre igual y como en el Catálogo de vocabulario (Herramienta 4).</label></li>
+<li><label><input type="checkbox">Nombres de especie y sitio escritos siempre igual en todo el archivo, sin erratas (por ejemplo, no “Roca Sucia” en unas filas y “Roca sucia” en otras). No necesitan coincidir con el Catálogo de vocabulario: en la Ruta B la especie, el indicador y el área se eligen en la aplicación, y en la Ruta A los asigna MigraMar.</label></li>
 </ul>
 <p><strong>Valores</strong></p>
 <ul class="task-list">
 <li><label><input type="checkbox">Cada réplica tiene su esfuerzo registrado y mayor que 0, en los indicadores que aplique.</label></li>
 <li><label><input type="checkbox">Los valores están en las unidades que define el Plan y no hay valores imposibles.</label></li>
 <li><label><input type="checkbox">Una celda vacía significa “sin dato”; un 0 significa que se muestreó y no se observó la especie.</label></li>
+<li><label><input type="checkbox">No hay filas repetidas: cada réplica aparece una sola vez.</label></li>
 </ul>
 <div id="fig-columnas" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Correspondencia entre las columnas del archivo del proveedor y las variables mínimas.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -320,12 +313,13 @@ Fig.&nbsp;2: Asegurando que tenga las columnas necesarias para estimar y evaluar
 <section id="sec-ruta-a" class="level3">
 <h3 class="anchored" data-anchor-id="sec-ruta-a">6A. Si entrega datos crudos (Ruta A)</h3>
 <ul>
-<li>Su archivo puede tener todas las columnas adicionales que usted maneje normalmente. Solo necesitamos que especifique cuáles corresponden a las mínimas esperadas de la hoja datos_crudos (Herramienta 2); para esto use la última columna de la hoja diccionario_crudos.</li>
-<li>Ya puede pasar a la Etapa 3: MigraMar calculará el indicador por usted.</li>
+<li>Su archivo puede tener todas las columnas adicionales que usted maneje normalmente. Solo necesitamos que especifique cuáles corresponden a las mínimas esperadas de la hoja data_crudos (Herramienta 2); para esto use la última columna de la hoja del Excel llamada readme_crudos.</li>
+<li>Ya puede pasar a la Etapa 3. MigraMar calculará el indicador y le enviará el reporte de revisión en PDF: revíselo y avísenos si falta algún año o dato, o si algo no cuadra, antes de que se publique en Marine Manager.</li>
 </ul>
 </section>
 <section id="sec-ruta-b" class="level3">
 <h3 class="anchored" data-anchor-id="sec-ruta-b">6B. Si calcula sus propios indicadores (Ruta B)</h3>
+<p>Puede usar la aplicación de cálculo o su propio código. Si usa su propio código, siga la Referencia metodológica y llene la hoja data_calculados (Herramienta 2) con los ids exactos del Catálogo de vocabulario (Herramienta 4).</p>
 <p>La aplicación permite:</p>
 <ul>
 <li>estimar el valor anual del indicador;</li>
@@ -340,14 +334,16 @@ Fig.&nbsp;2: Asegurando que tenga las columnas necesarias para estimar y evaluar
 <p><a href="app-web/index.html" class="btn btn-primary" target="_blank">Abrir la aplicación en línea</a></p></li>
 <li><p><strong>En RStudio.</strong> Descargue el archivo app.R y el Catálogo de vocabulario desde <a href="./herramientas.html#sec-h3">Herramientas</a>, guárdelos en una misma carpeta, abra app.R en RStudio y haga clic en “Run App”.</p></li>
 </ul>
-<p><strong>ii)</strong> Paso 1 · Datos: cargue su archivo de datos crudos (.csv). Si quiere probar la aplicación antes de usar sus datos, puede usar el <a href="descargas/ejemplo_ficticio_SLE-01_cocos_island.csv" download="ejemplo_ficticio_SLE-01_cocos_island.csv">archivo de ejemplo</a> (datos ficticios).</p>
-<p><strong>iii)</strong> Pasos 2 y 3 · Columnas e Indicador: indique qué columna de su archivo corresponde a cada dato y complete las opciones de su indicador.</p>
+<p><strong>ii)</strong> Paso 1 · Datos: cargue su archivo de datos crudos (.csv). Si quiere probar la aplicación antes de usar sus datos, puede usar el <a href="descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv" download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv">archivo de ejemplo</a> (datos ficticios).</p>
+<p><strong>iii)</strong> Paso 2 · Columnas: indique qué columna de su archivo corresponde al año, al valor medido y al esfuerzo, y escriba los datos del proveedor (institución propietaria, página web si tiene, y nombre y correo del punto de contacto). En Marine Manager se mostrarán como fuente de datos; el correo no se publica.</p>
+<p><strong>iv)</strong> Paso 3 · Indicador: elija su especie, su indicador y su área, y escriba la unidad de medida de sus datos y las especificaciones del muestreo.</p>
 <ul>
-<li>Use la <a href="./referencia.html#sec-parte2">Referencia metodológica</a> (Parte 2 · Lista de detalles metodológicos por indicador) para saber qué estadístico anual usar (mediana, promedio o valor directo), cuántos años de línea base necesita indicar y las demás especificaciones correspondientes a su indicador.</li>
-<li>La especie, el indicador y el área se eligen de listas tomadas del Catálogo de vocabulario (Herramienta 4).</li>
+<li>La especie, el indicador y el área se eligen de listas tomadas del Catálogo de vocabulario (Herramienta 4). Para encontrar su área más rápido, filtre por país y tipo de área.</li>
+<li>Al elegir su indicador, la aplicación muestra sus parámetros metodológicos (estadístico anual, interpretación y duración de la línea base) tal como están definidos en la <a href="./referencia.html#sec-parte2">Referencia metodológica</a>. No tiene que elegirlos.</li>
+<li>La aplicación elige sola los años de la línea base. Si la interpretación de su indicador aún está por definir, o si su indicador no usa línea base, la aplicación reporta solo los valores anuales, sin AVP.</li>
 </ul>
-<p><strong>iv)</strong> Paso 4 · Resultados: haga clic en “Calcular indicador” y revise los mensajes, el gráfico y las tablas.</p>
-<p><strong>v)</strong> Descargue el archivo .csv con sus resultados y el reporte de revisión en PDF. Revíselos y, si todo está bien, envíelos a MigraMar.</p>
+<p><strong>v)</strong> Paso 4 · Resultados: haga clic en “Calcular indicador” y revise los mensajes, el gráfico y las tablas.</p>
+<p><strong>vi)</strong> Descargue el archivo .csv con sus resultados y el reporte de revisión en PDF. Revise el reporte con calma: ¿están todos los años? ¿Los valores y el gráfico tienen sentido para usted? Si falta algún dato o algo no cuadra, corrija su archivo, vuelva a cargarlo y calcule de nuevo. Cuando todo esté bien, entregue ambos archivos (Etapa 4).</p>
 <div id="fig-app" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Capturas de las cuatro pestañas de la aplicación de cálculo.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-app-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -365,11 +361,12 @@ Fig.&nbsp;3: Los cuatro pasos de la aplicación de cálculo: 1 Datos, 2 Columnas
 <p><strong>7.</strong> Nombre su archivo de datos así:</p>
 <blockquote class="blockquote">
 <p><strong>Formato:</strong> <code>[id-indicador]_[area]_[tipo]_[fecha-entrega].csv</code></p>
-<p><strong>Ejemplo:</strong> <code>CMA-04_quinta-playa_calculado_2026-07-01.csv</code></p>
-<p><em>tipo = crudo o calculado · fecha-entrega = AAAA-MM-DD · use los valores del Catálogo de vocabulario para escribir la especie, el código de indicador y el área de estudio.</em></p>
+<p><strong>Ejemplo:</strong> <code>CMA-04_playa_anidacion_quinta_playa_galapagos_calculado_2026-07-01.csv</code></p>
+<p><em>tipo = crudo o calculado · fecha-entrega = AAAA-MM-DD · use los valores del Catálogo de vocabulario (Herramienta 4) para escribir la especie, el código de indicador y el área de estudio.</em></p>
 </blockquote>
 <p><strong>8.</strong> Reúna el resto de lo que debe entregar, si aplica a su caso:</p>
 <ul>
+<li>Ruta B: el reporte de revisión en PDF que descargó de la aplicación.</li>
 <li>Logo de su afiliación.</li>
 <li>Protocolos de campo o de procesamiento de datos (opcional, pero muy recomendado).</li>
 <li>Archivo shape o coordenadas del sitio de monitoreo.</li>
@@ -377,8 +374,8 @@ Fig.&nbsp;3: Los cuatro pasos de la aplicación de cálculo: 1 Datos, 2 Columnas
 </section>
 <section id="etapa-4-entregue" class="level2">
 <h2 class="anchored" data-anchor-id="etapa-4-entregue">Etapa 4 · Entregue</h2>
-<p><strong>9.</strong> Suba todo lo que preparó en la Etapa 3 a su carpeta de recepción.</p>
-<p><strong>10.</strong> Notifique por correo a MigraMar que subió sus archivos.</p>
+<p><strong>9.</strong> Suba todo lo que preparó a su carpeta de recepción o, si no tiene una, envíelo por correo a MigraMar.</p>
+<p><strong>10.</strong> Si lo subió a la carpeta, avise por correo a MigraMar.</p>
 <p><strong>11.</strong> Espere el acuse de recibido. Si algo no cumple los estándares mínimos, se lo devolveremos indicando qué corregir.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">

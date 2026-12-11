@@ -2,16 +2,27 @@
 # Herramienta 3 · Aplicación de cálculo de indicadores con AVP
 # Plan Regional de Monitoreo de Especies Prioritarias del PET · MigraMar
 #
-# Misma lógica que el código de R (versión sin GAMM), presentada como una
+# Misma lógica que el código de R (sin modelo estadístico de tendencia), presentada como una
 # aplicación donde el usuario solo sube su archivo, rellena espacios y elige
 # opciones.
 #
 # Cómo abrirla: abra este archivo en RStudio y dé clic en "Run App".
 # Coloque el Catálogo de vocabulario ("H4_catalogo-vocabulario.xlsx") en la
 # misma carpeta para que especie, indicador y área se elijan de una lista.
+#
+# Cómo está organizado (vea el panel "Outline" de RStudio, arriba a la derecha):
+#   1. Paquetes y opciones
+#   2. Catálogo de vocabulario (Herramienta 4)
+#   3. Cálculo del indicador (Secciones II a IV del código de R)
+#   4. Gráficos
+#   5. Textos en oraciones
+#   6. Reporte de revisión en PDF
+#   7. Interfaz: lo que ve el usuario (pasos 1 a 4)
+#   8. Servidor: lo que hace la app en cada paso
+#   9. Iniciar la aplicación
 # =============================================================================
 
-# ---- Paquetes ----------------------------------------------------------------
+# 1. Paquetes y opciones -------------------------------------------------------
 paquetes <- c("shiny", "bslib", "ggplot2", "dplyr", "tidyr", "readxl")
 faltantes <- paquetes[!(paquetes %in% installed.packages()[, "Package"])]
 if (length(faltantes) > 0) install.packages(faltantes)
@@ -22,7 +33,7 @@ library(grid)
 
 options(shiny.maxRequestSize = 50 * 1024^2)   # archivos de hasta 50 MB
 
-# ---- Catálogo de vocabulario (Herramienta 4) ---------------------------------
+# 2. Catálogo de vocabulario (Herramienta 4) -----------------------------------
 archivo_catalogo <- "H4_catalogo-vocabulario.xlsx"
 
 # Carpeta donde está este app.R (por si R está trabajando en otra carpeta)
@@ -47,9 +58,16 @@ leer_catalogo <- function(ruta) {
                                paste(unique(c(getwd(), carpeta_app)), collapse = " | "))))
   leer_desde <- function(r) {
     leer <- function(hoja) suppressMessages(readxl::read_excel(r, sheet = hoja))
-    esp <- leer("especie_id")
-    ind <- leer("indicador_id") %>% tidyr::fill(especie_en)
-    are <- leer("area_id")
+    esp <- leer("species")
+    # Indicadores por especie: la hoja indicator_species (del Kit) da el código corto de cada
+    # indicador y especie; la hoja indicator (de la plataforma) da sus nombres y el título del eje Y.
+    ind <- leer("indicator_species") %>%
+      filter(!is.na(codigo_corto), !is.na(indicator)) %>%
+      left_join(leer("indicator") %>% select(id, label_es_long, y_axis_es), by = c("indicator" = "id"))
+    are <- leer("area") %>%
+      mutate(country = ifelse(is.na(country) | country == "NA", "Regional (PET)", country),
+             tipo_txt = c(MPA = "Área marina protegida", `Study Site` = "Sitio de estudio")[type],
+             tipo_txt = ifelse(is.na(tipo_txt), type, tipo_txt))
     list(especies = esp, indicadores = ind, areas = are)
   }
   intento <- tryCatch(leer_desde(ruta), error = function(e) e)
@@ -60,51 +78,43 @@ leer_catalogo <- function(ruta) {
     return(list(datos = NULL, ruta = ruta,
                 error = paste0("Se encontró el catálogo (", ruta, ") pero no se pudo leer: ",
                                conditionMessage(intento),
-                               ". Revise que no esté abierto en Excel y que tenga las hojas especie_id, indicador_id y area_id.")))
+                               ". Revise que no esté abierto en Excel y que tenga las hojas species, indicator, indicator_species y area.")))
   list(datos = intento, ruta = ruta, error = NULL)
 }
 
 colores_avp <- c("Crítico" = "#8B0000", "Alerta" = "#FF8C00", "Estable" = "#FFD700",
                  "Bueno" = "#90EE90", "Muy Bueno" = "#006400")
 niveles_avp <- names(colores_avp)
-ESCRIBIR <- "__escribir__"   # opción "escribir el dato directamente"
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 f2 <- function(x, d = 2) formatC(round(x, d), format = "f", digits = d)
 
-# =============================================================================
-# CÁLCULO (Secciones II a IV del código de R)
+# 3. Cálculo del indicador (Secciones II a IV del código de R) -----------------
 # Devuelve una lista con los resultados y los mensajes para el usuario.
-# =============================================================================
 calcular_indicador <- function(df_crudo, cfg) {
   msj <- list()
   aviso <- function(tipo, texto) msj[[length(msj) + 1]] <<- list(tipo = tipo, texto = texto)
   fallar <- function(texto) { aviso("error", texto); return(list(ok = FALSE, mensajes = msj)) }
 
-  # II.1 Verificar que el archivo tenga información
+  ## II.1 Verificar que el archivo tenga información ----
   if (nrow(df_crudo) == 0 || ncol(df_crudo) == 0)
     return(fallar("El archivo no contiene datos válidos. Revise que cargó el archivo correcto."))
 
-  # II.2 Homologación de nombres de columnas
+  ## II.2 Homologación de nombres de columnas ----
   df_crudo$Anio  <- suppressWarnings(as.integer(df_crudo[[cfg$col_anio]]))
   df_crudo$Valor <- suppressWarnings(as.numeric(df_crudo[[cfg$col_valor]]))
   if (all(is.na(df_crudo$Anio)))  return(fallar(paste0("La columna de año ('", cfg$col_anio, "') no contiene años válidos.")))
   if (all(is.na(df_crudo$Valor))) return(fallar(paste0("La columna del valor ('", cfg$col_valor, "') no contiene números. Revise que los decimales usen punto.")))
 
-  # II.3 Metadatos del proveedor: columna del archivo o dato escrito directamente
-  obtener_meta <- function(col, valor_directo) {
-    if (!is.null(col) && col != ESCRIBIR && col %in% names(df_crudo)) {
-      as.character(unique(df_crudo[[col]])[1])
-    } else if (!is.null(valor_directo) && nzchar(trimws(valor_directo))) {
-      trimws(valor_directo)
-    } else "No especificado"
-  }
-  meta_dueno       <- obtener_meta(cfg$col_dueno, cfg$dato_dueno)
-  meta_contacto    <- obtener_meta(cfg$col_contacto, cfg$dato_contacto)
-  meta_institucion <- obtener_meta(cfg$col_institucion, cfg$dato_institucion)
+  ## II.3 Datos del proveedor (escritos a mano en el paso 2) ----
+  meta_institucion <- trimws(cfg$dato_institucion)
+  meta_dueno       <- trimws(cfg$dato_dueno)
+  meta_contacto    <- trimws(cfg$dato_contacto)
   meta_web         <- if (nzchar(trimws(cfg$web))) trimws(cfg$web) else NA_character_
+  # La plataforma pide que la página web empiece con https://
+  if (!is.na(meta_web)) meta_web <- paste0("https://", sub("^https?://", "", meta_web, ignore.case = TRUE))
 
-  # II.4 Estandarización por esfuerzo de muestreo
+  ## II.4 Estandarización por esfuerzo de muestreo ----
   if (cfg$tipo_esfuerzo == "simple") {
     df_crudo$Esfuerzo <- suppressWarnings(as.numeric(df_crudo[[cfg$esf1]]))
     df_crudo$Valor <- df_crudo$Valor / df_crudo$Esfuerzo
@@ -117,35 +127,44 @@ calcular_indicador <- function(df_crudo, cfg) {
     aviso("ok", "Indicador ya estandarizado (sin división por esfuerzo).")
   }
 
-  # II.5 Eliminar filas vacías o incompletas
+  ## II.5 Eliminar filas vacías o incompletas ----
   n_antes <- nrow(df_crudo)
   df_crudo <- df_crudo[!is.na(df_crudo$Anio) & !is.na(df_crudo$Valor) & is.finite(df_crudo$Valor), ]
   if (n_antes > nrow(df_crudo))
     aviso("aviso", paste(n_antes - nrow(df_crudo), "fila(s) sin año o sin valor válido se excluyeron del cálculo."))
 
-  # II.6 Años con datos
+  ## II.6 Años con datos ----
   anios_unicos <- sort(unique(df_crudo$Anio))
   aviso("ok", paste0("Años con datos: ", min(anios_unicos), " a ", max(anios_unicos),
                      " (", length(anios_unicos), " años)."))
 
-  # III.A Línea base automática (Herramienta 1)
+  ## III.A Línea base automática (Herramienta 1) ----
   # · Línea base de 5 años: los primeros 5 años con ≥ 20 réplicas, dentro de un rango de 10 años.
   # · Línea base de 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.
   # · Valor directo (un valor por año): basta con que el año tenga valor.
   # Si no se cumple, se reportan solo los valores anuales, sin AVP (avp_ok = FALSE).
+  # Tampoco hay AVP si el indicador no lo usa (cfg$sin_avp: interpretación por definir o
+  # línea base que no aplica, según la hoja indicator_species del Catálogo).
+  sin_avp <- cfg$sin_avp %||% ""
   n_anios_base <- cfg$anios_base
-  min_replicas <- if (n_anios_base == 5 && cfg$tipo_metrica != "valor_directo") 20 else 1
-  rango_max    <- if (n_anios_base == 5) 10 else 20
   eventos_por_anio <- df_crudo %>% count(Anio, name = "n_eventos")
-  anios_validos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
   anios_base <- integer(0)
-  for (a in anios_validos) {   # recorre los años en orden hasta encontrar un rango que cumpla
-    candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
-    if (length(candidatos) >= n_anios_base) { anios_base <- head(candidatos, n_anios_base); break }
+  min_replicas <- 1
+  if (!nzchar(sin_avp)) {
+    min_replicas <- if (n_anios_base == 5 && cfg$tipo_metrica != "valor_directo") 20 else 1
+    rango_max    <- if (n_anios_base == 5) 10 else 20
+    anios_validos <- eventos_por_anio$Anio[eventos_por_anio$n_eventos >= min_replicas]
+    for (a in anios_validos) {   # recorre los años en orden hasta encontrar un rango que cumpla
+      candidatos <- anios_validos[anios_validos >= a & anios_validos <= a + rango_max - 1]
+      if (length(candidatos) >= n_anios_base) { anios_base <- head(candidatos, n_anios_base); break }
+    }
+    requisito <- if (min_replicas > 1) paste0("≥ ", min_replicas, " réplicas") else "valor anual"
   }
   avp_ok <- length(anios_base) > 0
-  requisito <- if (min_replicas > 1) paste0("≥ ", min_replicas, " réplicas") else "valor anual"
-  if (avp_ok) {
+  if (nzchar(sin_avp)) {
+    anio_inicio_base <- anio_final_base <- NA
+    aviso("aviso", paste0("No se calcula el AVP para este indicador: ", sin_avp, ". Se reportan solo los valores anuales."))
+  } else if (avp_ok) {
     anio_inicio_base <- min(anios_base); anio_final_base <- max(anios_base)
     aviso("ok", paste0("Línea base de ", n_anios_base, " años (", paste(anios_base, collapse = ", "),
                        "): primeros años con ", requisito, " dentro de un rango de ", rango_max, " años."))
@@ -164,20 +183,20 @@ calcular_indicador <- function(df_crudo, cfg) {
       aviso("aviso", paste0("Años siguientes con menos de ", min_replicas, " réplicas: ",
                             paste(pocos_post, collapse = ", "), ". Se muestran, pero revíselos con MigraMar."))
   }
-  base_txt <- if (avp_ok) paste(anios_base, collapse = ", ") else "aún no definida"
+  base_txt <- if (avp_ok) paste(anios_base, collapse = ", ") else if (nzchar(sin_avp)) "no aplica" else "aún no definida"
 
-  # III.B Estadísticas descriptivas de la línea base (referencia)
+  ## III.B Estadísticas descriptivas de la línea base (referencia) ----
   v <- df_linea_base$Valor
   if (!avp_ok) v <- NA_real_   # sin línea base: estadísticas vacías
   estadisticas <- data.frame(Mínimo = min(v), Máximo = max(v), Media = mean(v), Mediana = median(v),
                              `Desv. est.` = sd(v), Varianza = var(v), check.names = FALSE)
 
-  # III.C Percentiles del AVP
+  ## III.C Percentiles del AVP ----
   perc <- quantile(v, probs = c(0.10, 0.25, 0.50, 0.75), na.rm = TRUE)
   P10 <- perc[[1]]; P25 <- perc[[2]]; P50 <- perc[[3]]; P75 <- perc[[4]]
   if (!avp_ok) P10 <- P25 <- P50 <- P75 <- NA_real_
 
-  # III.D Valor anual y categoría AVP
+  ## III.D Valor anual y categoría AVP ----
   # Por año: réplicas, mediana, rango intercuartílico (RIC), promedio y desviación estándar (DE).
   # El valor anual es el estadístico elegido en el paso 3.
   indicador_anual <- df_crudo %>% group_by(Anio) %>%
@@ -214,43 +233,45 @@ calcular_indicador <- function(df_crudo, cfg) {
   if (!avp_ok) indicador_anual$Categoria <- NA
   indicador_anual$Categoria <- factor(indicador_anual$Categoria, levels = niveles_avp)
 
-  # IV. Tabla final con el formato de la hoja datos_calculados (Herramienta 2)
+  ## IV. Tabla final con el formato de la hoja data_calculados (Herramienta 2) ----
   # Cada celda de año: observado;dispersión;predicho (predicho = NA sin modelo), 2 decimales
   f3 <- function(x) ifelse(is.na(x), "NA", sprintf("%.2f", x))
   valores_anchos <- indicador_anual %>%
     mutate(Celda = paste(f3(Valor_Anual), f3(Dispersion), "NA", sep = ";")) %>%
     select(Anio, Celda) %>%
     pivot_wider(names_from = Anio, values_from = Celda)
-  # Columnas de la hoja datos_calculados (Herramienta 2, versión de noviembre 2026).
-  # Se mantienen las columnas del modelo estadístico (GAMM) para cuando se incorpore:
-  # por ahora van vacías y el valor predicho de cada año es NA.
+  # Columnas de la hoja data_calculados (Herramienta 2, versión de diciembre 2026).
+  # 'analysis' usa los códigos del Catálogo (hoja analysis): "observado" si hay AVP y
+  # "no_analisis" si aún no hay línea base. Cuando se incorpore el modelo estadístico de tendencia
+  # será "observado&predicho_por_modelo" y 'model' llevará su código (hoja model).
+  # Por ahora las columnas del modelo van vacías y el valor predicho de cada año es NA.
   tabla_final <- data.frame(
     species = cfg$meta_species, indicator = cfg$meta_indicator, area = cfg$meta_area,
-    analysis = "Observado", dispersion_type = dispersion_type,
+    analysis = if (avp_ok) "observado" else "no_analisis", model = NA,
+    dispersion_type = dispersion_type,
     baseline_years = if (avp_ok) paste0(anio_inicio_base, "-", anio_final_base) else NA,
     P10 = round(P10, 2), P25 = round(P25, 2), P50 = round(P50, 2), P75 = round(P75, 2),
     check.names = FALSE) %>%
     bind_cols(valores_anchos) %>%
-    mutate(significance_p = NA, Estimated_initial_value = NA,
-           Estimated_final_value = NA, Net_percent_range = NA,
+    mutate(significance_p_model = NA, estimated_initial_value = NA,
+           estimated_final_value = NA, net_change_percent = NA,
            data_owner = meta_institucion, data_owner_website = meta_web,
            contact_name = meta_dueno, contact_email = meta_contacto)
 
   r <- list(ok = TRUE, mensajes = msj, anual = indicador_anual, estadisticas = estadisticas,
        P10 = P10, P25 = P25, P50 = P50, P75 = P75,
        base_inicio = anio_inicio_base, base_fin = anio_final_base, base_anios = anios_base, base_txt = base_txt,
-       n_base = total_eventos_base, avp_ok = avp_ok,
+       n_base = total_eventos_base, avp_ok = avp_ok, sin_avp = sin_avp,
        tabla_final = tabla_final,
        meta_dueno = meta_dueno, meta_contacto = meta_contacto,
        meta_institucion = meta_institucion, meta_web = meta_web)
   # 'description': texto público (botón "info" de la plataforma).
-  # 'downloadable': la define MigraMar, por eso va vacía.
-  r$tabla_final$description  <- texto_fuente(r, cfg)
-  r$tabla_final$downloadable <- NA
+  # ('downloadable' no se escribe: MigraMar la completa aparte.)
+  r$tabla_final$description <- texto_fuente(r, cfg)
   r
 }
 
-# ---- Gráficos ----------------------------------------------------------------
+# 4. Gráficos ------------------------------------------------------------------
 grafico_avp <- function(r, cfg) {
   ggplot(r$anual, aes(x = Anio, y = Valor_Anual)) +
     geom_hline(yintercept = r$P50, color = "#00B0FF", linewidth = 0.8) +
@@ -268,10 +289,10 @@ grafico_avp <- function(r, cfg) {
 
 grafico_marine_manager <- function(r, cfg) {
   ggplot(r$anual, aes(x = Anio, y = Valor_Anual)) +
-    { if (r$avp_ok) list(   # sombrea los años de línea base, si ya hay línea base
-      annotate("rect", xmin = r$base_anios - 0.5, xmax = r$base_anios + 0.5,
+    { if (r$avp_ok) list(   # sombrea de forma continua del primer al último año de línea base
+      annotate("rect", xmin = min(r$base_anios) - 0.5, xmax = max(r$base_anios) + 0.5,
                ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6),
-      annotate("text", x = mean(r$base_anios), y = Inf, vjust = 1.5,
+      annotate("text", x = mean(range(r$base_anios)), y = Inf, vjust = 1.5,
                label = "Línea base", size = 3, color = "grey40")) } +
     geom_line(color = "grey70", linewidth = 0.5) +
     geom_point(aes(color = Categoria), size = 3) +
@@ -283,7 +304,7 @@ grafico_marine_manager <- function(r, cfg) {
           axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
-# ---- Textos en oraciones -----------------------------------------------------
+# 5. Textos en oraciones -------------------------------------------------------
 # Qué representa cada valor anual y su dispersión (por si la plataforma no muestra 'dispersion_type')
 texto_dispersion <- function(cfg) {
   switch(cfg$tipo_metrica,
@@ -291,16 +312,26 @@ texto_dispersion <- function(cfg) {
     promedio = "Cada valor anual es el promedio de las réplicas del año, acompañado de la desviación estándar como medida de dispersión.",
     "Cada valor anual es un valor único por año, por lo que no se reporta una medida de dispersión.")
 }
+# Texto de la columna 'description' (en la plataforma: "Comments"). No lleva los datos del
+# proveedor: la plataforma los muestra aparte ("Fuente de datos") a partir de las columnas
+# data_owner, data_owner_website y contact_name.
 texto_fuente <- function(r, cfg) {
   paste0("Este indicador se calcula con datos tomados en ", cfg$sitios, " (", cfg$area_txt, "), durante ",
          cfg$estacion, ", entre ", min(r$anual$Anio), " y ", max(r$anual$Anio), ". ",
-         "Años de línea base: ", r$base_txt, ". ",
-         texto_dispersion(cfg), " Los valores se expresan en ", cfg$unidad, ". ",
-         "Fuente del dato: ", r$meta_institucion,
-         if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else "", ". ",
-         "Punto de contacto: ", r$meta_dueno, ".")
+         if (r$avp_ok) paste0("Años de línea base: ", r$base_txt, ". "),
+         texto_dispersion(cfg), " Los valores se expresan en ", cfg$unidad, ".")
+}
+# "Fuente de datos" como la mostrará la plataforma (columnas data_owner, data_owner_website y contact_name)
+texto_fuente_datos <- function(r) {
+  paste0(r$meta_institucion, if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else "",
+         " · Contacto: ", r$meta_dueno)
+}
+texto_modelo <- function(r) {
+  if (r$avp_ok) "Ámbito de Variación Permisible (AVP)" else if (nzchar(r$sin_avp)) "Solo valores anuales observados" else "Solo valores observados (aún sin línea base)"
 }
 texto_avp <- function(r, cfg) {
+  if (nzchar(r$sin_avp)) return(paste0("No se calcula el Ámbito de Variación Permisible (AVP) para este indicador: ",
+                                       r$sin_avp, ". Se muestran solo los valores anuales."))
   if (!r$avp_ok) return(paste0("Aún no se calcula el Ámbito de Variación Permisible (AVP): la línea base no cumple ",
                                "el mínimo de réplicas de la Herramienta 1. Se muestran solo los valores anuales."))
   paste0("La línea base (", paste(r$base_anios, collapse = ", "), ") define los umbrales del ",
@@ -308,7 +339,7 @@ texto_avp <- function(r, cfg) {
          ", P50 = ", f2(r$P50), " y P75 = ", f2(r$P75), " ", cfg$unidad, ".")
 }
 
-# ---- Reporte de revisión en PDF (Sección VI del código de R) -------------------
+# 6. Reporte de revisión en PDF (Sección VI del código de R) --------------------
 crear_reporte_pdf <- function(archivo, r, cfg) {
   y_pos <- 0.95
   escribir <- function(txt, tam = 10, negrita = FALSE, color = "#1f2d33", sangria = 0.07,
@@ -336,10 +367,12 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
   escribir(paste0(cfg$especie_txt, " · ", cfg$indicador_txt), 10, TRUE)
   print(grafico_marine_manager(r, cfg), vp = viewport(x = 0.5, y = y_pos, width = 0.88, height = 0.33, just = "top"))
   y_pos <- y_pos - 0.345
-  titulo("Especificaciones y fuente del dato")
-  escribir(texto_fuente(r, cfg))
+  escribir(paste0("Análisis: ", texto_modelo(r)), 9.5)
+  escribir(paste0("Comentarios: ", texto_fuente(r, cfg)), 9.5)
+  escribir(paste0("Fuente de datos: ", texto_fuente_datos(r)), 9.5)
+  escribir("Vista aproximada: el diseño final en Marine Manager puede variar.", 8.5, color = "#4a6572")
 
-  # ---- Bloque "Solo para su referencia": ficha -> AVP y estadísticos -> valores por año ----
+  ## Bloque "Solo para su referencia": ficha -> AVP y estadísticos -> valores por año ----
   # Si un apartado no cabe, continúa en una página nueva dentro del mismo recuadro gris.
   alto_linea <- function(tam) (tam * 1.45) / (11 * 72)
   nueva_pagina_referencia <- function(continuacion = TRUE) {
@@ -364,8 +397,8 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
     paste0("Sitio(s) de muestreo: ", cfg$sitios),
     paste0("Estación o época de muestreo: ", cfg$estacion),
     paste0("Periodo con datos: ", min(r$anual$Anio), "-", max(r$anual$Anio), " (", nrow(r$anual), " años)"),
-    paste0("Años de línea base: ", r$base_txt),
-    paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion),
+    if (r$avp_ok) paste0("Años de línea base: ", r$base_txt),
+    paste0("Estadístico anual: ", cfg$tipo_metrica_txt, " (", cfg$unidad, ") · Interpretación: ", cfg$tipo_interpretacion_txt),
     paste0("Propietario del dato: ", r$meta_institucion, if (!is.na(r$meta_web)) paste0(" (", r$meta_web, ")") else ""),
     paste0("Punto de contacto: ", r$meta_dueno),
     "Correo de contacto: se guarda para uso interno de MigraMar y no se publica.")
@@ -418,23 +451,21 @@ crear_reporte_pdf <- function(archivo, r, cfg) {
             x = 0.07, y = y_pos, just = c("left", "top"), gp = gpar(fontsize = 8, col = "#4a6572"))
 }
 
-# =============================================================================
-# INTERFAZ
-# =============================================================================
+# 7. Interfaz: lo que ve el usuario (pasos 1 a 4) -------------------------------
 ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
 
 ui <- page_navbar(
-  title = "Cálculo de indicadores · MigraMar",
+  title = "Cálculo de indicadores · Plan Regional de Monitoreo PET",
   id = "pasos",
   theme = bs_theme(version = 5, primary = "#0b4f6c",
                    base_font = font_collection("Segoe UI", "system-ui", "Roboto", "Arial", "sans-serif")),
   header = tags$style(HTML("
-    .paso-intro { max-width: 900px; }
+    .paso-intro { max-width: 1250px; }
     .msj-ok { color: #2e7d5b; } .msj-aviso { color: #a35d00; } .msj-error { color: #b3261e; font-weight: 600; }
     .tabla-chica table { font-size: .9rem; }
   ")),
 
-  # ---- Paso 1 -------------------------------------------------------------
+  ## Paso 1 · Datos ----
   nav_panel("1. Datos",
     div(class = "paso-intro",
       h4("Paso 1 · Suba su archivo de datos"),
@@ -452,10 +483,10 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- Paso 2 -------------------------------------------------------------
+  ## Paso 2 · Columnas y datos del proveedor ----
   nav_panel("2. Columnas",
     div(class = "paso-intro",
-      h4("Paso 2 · Indique qué columna corresponde a cada dato"),
+      h4("Paso 2 · Indique sus columnas y los datos del proveedor"),
       layout_columns(col_widths = c(6, 6),
         card(card_header("Datos del monitoreo"),
           selectInput("col_anio", "Año", choices = NULL),
@@ -470,22 +501,19 @@ ui <- page_navbar(
             selectInput("esf2", "Segunda columna de esfuerzo", choices = NULL))
         ),
         card(card_header("Datos del proveedor (para darle crédito)"),
-          ayuda("Elija la columna de su archivo o seleccione “Escribir el dato” y escríbalo."),
+          ayuda("Escríbalos tal como deben aparecer en Marine Manager."),
           tags$h6("1. Propietario del dato"),
-          selectInput("col_institucion", "Institución, organización o proyecto propietario del dato", choices = NULL),
-          conditionalPanel("input.col_institucion == '__escribir__'", textInput("dato_institucion", NULL, placeholder = "Ej. Universidad XYZ")),
-          textInput("web", "Página web (opcional)", placeholder = "Ej. www.miproyecto.org"),
+          textInput("dato_institucion", "Institución, organización o proyecto propietario del dato", placeholder = "Ej. Universidad XYZ"),
+          textInput("web", "Página web (opcional)", placeholder = "Ej. https://www.miproyecto.org"),
           tags$h6(class = "mt-3", "2. Punto de contacto"),
-          selectInput("col_dueno", "Nombre del punto de contacto", choices = NULL),
-          conditionalPanel("input.col_dueno == '__escribir__'", textInput("dato_dueno", NULL, placeholder = "Ej. Juana Pérez")),
-          selectInput("col_contacto", "Correo del punto de contacto (uso interno, no se publica)", choices = NULL),
-          conditionalPanel("input.col_contacto == '__escribir__'", textInput("dato_contacto", NULL, placeholder = "Ej. juana.perez@correo.org"))
+          textInput("dato_dueno", "Nombre del punto de contacto", placeholder = "Ej. Juana Pérez"),
+          textInput("dato_contacto", "Correo del punto de contacto (uso interno, no se publica)", placeholder = "Ej. juana.perez@correo.org")
         )
       )
     )
   ),
 
-  # ---- Paso 3 -------------------------------------------------------------
+  ## Paso 3 · Indicador ----
   nav_panel("3. Indicador",
     div(class = "paso-intro",
       h4("Paso 3 · Configure su indicador"),
@@ -496,27 +524,21 @@ ui <- page_navbar(
           uiOutput("ui_catalogo")
         ),
         card(card_header("Parámetros metodológicos"),
-          selectInput("tipo_metrica", "Estadístico anual*",
-                      c("Mediana" = "mediana", "Promedio" = "promedio", "Valor directo" = "valor_directo")),
-          radioButtons("tipo_interpretacion", "Tipo de interpretación*",
-                       c("A · valores altos = condición favorable" = "A",
-                         "B · valores altos = condición desfavorable" = "B")),
-          radioButtons("anios_base", "Duración de la línea base*", c("5 años" = 5, "10 años" = 10), inline = TRUE),
-          ayuda("Según su indicador (Herramienta 1). La app elige sola los años: 5 años con ≥ 20 réplicas en un rango de 10, o 10 años con valor anual en un rango de 20."),
+          uiOutput("ui_parametros"),   # predefinidos por indicador (Catálogo, hoja indicator_species)
           textInput("unidad", "Unidad de medida de sus datos**", placeholder = "Ej. cm"),
           ayuda("Ejemplos: cm (longitud) · cm/año (tasa de crecimiento) · ind/m² (densidad) · MaxN/hora (BRUVS) · ind/inmersión (buceo).")
         )
       ),
       card(card_header("Especificaciones del muestreo (aparecerán en Marine Manager)"),
         layout_columns(col_widths = c(6, 6),
-          textInput("sitios", "Sitio(s) centinela específico de muestreo**", placeholder = "Ej. los sitios Manuelita, Dirty Rock y Alcyone"),
+          textInput("sitios", "Sitio(s) centinela específico de muestreo**", placeholder = "Ej. el sitio Roca Sucia"),
           textInput("estacion", "Estación, época o meses de muestreo**", placeholder = "Ej. la época seca (marzo a mayo)")),
         ayuda("Escríbalos como completarían la frase: “Este indicador se calcula con datos tomados en ___, durante ___”.")
       )
     )
   ),
 
-  # ---- Paso 4 -------------------------------------------------------------
+  ## Paso 4 · Resultados ----
   nav_panel("4. Resultados",
     div(class = "paso-intro",
       h4("Paso 4 · Calcule y descargue sus resultados"),
@@ -526,12 +548,13 @@ ui <- page_navbar(
     )
   ),
   nav_spacer(),
-  nav_item(tags$span(class = "text-muted small", "Herramienta 3 · Plan Regional de Monitoreo PET"))
+  nav_item(tags$a(href = "https://drive.google.com/file/d/1-G_F7ugj53-c2q_byFD15HCKHz8Bs5O3/view", target = "_blank", "Plan Regional de Monitoreo ↗")),
+  # Logos: se cargan desde el sitio del Kit; si no hay internet, simplemente no se muestran
+  nav_item(tags$img(src = "https://datamanagement-mgrmr.github.io/pet-proveedores-datos/images/logos_organizaciones.png", height = "56px", alt = "CMAR, MigraMar, Bezos Earth Fund y Rewild",
+                    onerror = "this.style.display='none'"))
 )
 
-# =============================================================================
-# SERVIDOR
-# =============================================================================
+# 8. Servidor: lo que hace la app en cada paso -----------------------------------
 server <- function(input, output, session) {
 
   info_catalogo <- leer_catalogo(buscar_catalogo())
@@ -544,7 +567,7 @@ server <- function(input, output, session) {
     catalogo_rv(info$datos); error_catalogo(info$error)
   })
 
-  # ---- Paso 1: lectura del archivo ----
+  ## Paso 1 · Lectura del archivo ----
   datos <- reactive({
     req(input$archivo)
     tryCatch(read.csv(input$archivo$datapath, fileEncoding = input$encoding, check.names = FALSE),
@@ -569,13 +592,9 @@ server <- function(input, output, session) {
     updateSelectInput(session, "col_valor", choices = cols, selected = adivinar("valor|maxn|value"))
     updateSelectInput(session, "esf1", choices = cols, selected = adivinar("esfuerzo|tiempo|hora|effort"))
     updateSelectInput(session, "esf2", choices = cols)
-    opc <- c("— Escribir el dato —" = ESCRIBIR, cols)
-    updateSelectInput(session, "col_dueno", choices = opc, selected = adivinar("due|owner|investig", ESCRIBIR))
-    updateSelectInput(session, "col_institucion", choices = opc, selected = adivinar("instit", ESCRIBIR))
-    updateSelectInput(session, "col_contacto", choices = opc, selected = adivinar("contact|mail|correo", ESCRIBIR))
   })
 
-  # ---- Paso 3: catálogo ----
+  ## Paso 3 · Listas del catálogo ----
   output$ui_catalogo <- renderUI({
     if (is.null(catalogo_rv())) {
       tagList(
@@ -584,72 +603,143 @@ server <- function(input, output, session) {
         fileInput("catalogo_subido", "Cargue aquí el catálogo (.xlsx)", accept = ".xlsx",
                   buttonLabel = "Buscar…", placeholder = "H4_catalogo-vocabulario.xlsx"),
         ayuda("O escriba los valores exactos del catálogo:"),
-        textInput("meta_species", "Especie (hoja especie_id, columna especie_id)"),
-        textInput("meta_indicator", "Indicador (hoja indicador_id, columna id_cmar_gfw)"),
-        textInput("codigo", "Código corto del indicador (ej. SLE-01)"),
-        textInput("meta_area", "Área de estudio (hoja area_id, columna area_id)")
+        textInput("meta_species", "Especie (hoja species, columna id)"),
+        textInput("meta_indicator", "Indicador (hoja indicator, columna id)"),
+        textInput("codigo", "Código corto del indicador (hoja indicator_species, ej. SLE-01)"),
+        textInput("meta_area", "Área de estudio (hoja area, columna id)")
       )
     } else {
-      esp <- catalogo_rv()$especies
+      esp <- catalogo_rv()$especies %>% filter(id %in% catalogo_rv()$indicadores$species)
+      are <- catalogo_rv()$areas
+      todos <- c("Todos" = "")
       tagList(
         selectInput("meta_species", "Especie*",
-                    setNames(esp$especie_id, paste0(esp$label_es, " (", esp$label_scientific, ")"))),
+                    setNames(esp$id, paste0(esp$label_es, " (", esp$label_scientific, ")"))),
         selectInput("codigo_indicador", "Indicador*", choices = NULL),
-        selectizeInput("meta_area", "Área de estudio**",
-                       setNames(catalogo_rv()$areas$area_id, catalogo_rv()$areas$label_es),
+        tags$h6(class = "mt-3", "Área de estudio**"),
+        layout_columns(col_widths = c(6, 6),
+          selectInput("filtro_pais", "País", c(todos, sort(unique(are$country)))),
+          selectInput("filtro_tipo", "Tipo de área", c(todos, sort(unique(are$tipo_txt))))),
+        uiOutput("ui_filtro_subtipo"),
+        selectizeInput("meta_area", "Área", choices = NULL,
                        options = list(placeholder = "Escriba para buscar…")),
-        ayuda("Busque el área, playa de anidación, bioregión o mar territorial. ¿Su área no aparece? Comuníquese con el enlace técnico para agregarla al catálogo.")
+        tags$div(class = "text-muted small mb-2",
+          tags$b("¿Cómo encontrar su área?"), " Use los filtros País y Tipo de área, o escriba parte del nombre en la casilla Área.",
+          tags$ul(class = "mb-1",
+            tags$li("Áreas marinas protegidas: en Tipo de área elija «Área marina protegida»."),
+            tags$li("Biorregiones, islas, playas de anidación, montes submarinos y mares territoriales: en Tipo de área elija «Sitio de estudio» y luego el Subtipo."),
+            tags$li("Muchos sitios llevan en su nombre el área protegida en la que están. Por ejemplo, deje los filtros en «Todos» y escriba Galápagos en la casilla Área: verá la Reserva Marina de Galápagos, sus biorregiones y sus playas de anidación.")),
+          "La lista completa está en el Catálogo de vocabulario (Herramienta 4, hoja area). ¿Su área no aparece? Comuníquese con el enlace técnico para agregarla al catálogo.")
       )
     }
   })
 
+  # Indicadores de la especie elegida (hoja indicator_species)
   observeEvent(input$meta_species, {
     req(catalogo_rv())
-    esp_en <- catalogo_rv()$especies$label_en[catalogo_rv()$especies$especie_id == input$meta_species]
-    ind <- catalogo_rv()$indicadores %>% filter(tolower(especie_en) == tolower(esp_en))
-    if (nrow(ind) == 0) ind <- catalogo_rv()$indicadores
+    ind <- catalogo_rv()$indicadores %>% filter(species == input$meta_species)
     # IMPORTANTE: el valor de cada opción es el código corto (ej. SLE-05), que es único en el catálogo.
-    # El id_cmar_gfw NO sirve como identificador porque se repite entre especies
+    # El id del indicador NO sirve como identificador porque se repite entre especies
     # (ej. "number_of_individuals_sighted_per_dive" es MOL-01, CMA-05, SLE-05 y RTY-03).
     updateSelectInput(session, "codigo_indicador",
-                      choices = setNames(ind$codigo_corto, paste0(ind$codigo_corto, " · ", ind$indicador_es)))
+                      choices = setNames(ind$codigo_corto, paste0(ind$codigo_corto, " · ", ind$label_es_long)))
   })
 
-  # ---- Configuración reunida ----
+  # Parámetros metodológicos: vienen del Catálogo (hoja indicator_species) y no se pueden cambiar.
+  # Sin catálogo, el proveedor los elige a mano.
+  output$ui_parametros <- renderUI({
+    if (is.null(catalogo_rv())) return(tagList(
+      selectInput("tipo_metrica", "Estadístico anual*",
+                  c("Mediana" = "mediana", "Promedio" = "promedio", "Valor directo" = "valor_directo")),
+      radioButtons("tipo_interpretacion", "Tipo de interpretación*",
+                   c("A · valores altos = condición favorable" = "A",
+                     "B · valores altos = condición desfavorable" = "B")),
+      radioButtons("anios_base", "Duración de la línea base*", c("5 años" = 5, "10 años" = 10), inline = TRUE),
+      ayuda("Según su indicador (Herramienta 1). La app elige sola los años: 5 años con ≥ 20 réplicas en un rango de 10, o 10 años con valor anual en un rango de 20.")))
+    req(input$codigo_indicador)
+    cfg <- configuracion()
+    disp <- c(mediana = "acompañada del rango intercuartílico", promedio = "acompañado de la desviación estándar",
+              valor_directo = "sin medida de dispersión")[[cfg$tipo_metrica]]
+    base <- if (is.na(cfg$anios_base)) "No aplica (valores anuales calculados por el científico)" else
+      paste0(cfg$anios_base, " años · la app elige los ",
+             if (cfg$anios_base == 5) "primeros 5 años que cumplan con ≥ 20 réplicas, dentro de un rango de 10 años"
+             else "primeros 10 años que tengan valor anual, dentro de un rango de 20 años")
+    fila <- function(et, val) tags$p(class = "mb-2", tags$b(paste0(et, ": ")), val)
+    tagList(
+      fila("Estadístico anual", paste0(cfg$tipo_metrica_txt, " (", disp, ")")),
+      fila("Interpretación", cfg$tipo_interpretacion_txt),
+      fila("Línea base", base),
+      if (nzchar(cfg$sin_avp)) tags$p(class = "text-warning small", paste0("No se calculará el AVP: ", cfg$sin_avp, ".")),
+      ayuda(paste0("Definidos para ", cfg$codigo, " en la Referencia metodológica (Herramienta 1).")))
+  })
+
+  # Áreas: se filtran por país, tipo y, si el tipo los tiene, subtipo (ej. playa de anidación)
+  areas_filtradas <- function(con_subtipo = TRUE) {
+    are <- catalogo_rv()$areas
+    if (nzchar(input$filtro_pais %||% "")) are <- are[are$country == input$filtro_pais, ]
+    if (nzchar(input$filtro_tipo %||% "")) are <- are[are$tipo_txt == input$filtro_tipo, ]
+    if (con_subtipo && nzchar(input$filtro_subtipo %||% "")) are <- are[are$subtype_es %in% input$filtro_subtipo, ]
+    are
+  }
+  output$ui_filtro_subtipo <- renderUI({
+    req(catalogo_rv())
+    subtipos <- sort(unique(na.omit(areas_filtradas(con_subtipo = FALSE)$subtype_es)))
+    if (length(subtipos) == 0) return(NULL)
+    selectInput("filtro_subtipo", "Subtipo", c("Todos" = "", subtipos))
+  })
+  observe({
+    req(catalogo_rv())
+    are <- areas_filtradas()
+    are <- are[order(are$label_es), ]   # orden alfabético para encontrarlas fácil
+    updateSelectizeInput(session, "meta_area", choices = setNames(are$id, are$label_es), selected = "")
+  })
+
+  ## Configuración reunida (pasos 2 y 3) ----
   configuracion <- reactive({
     lbl <- function(tabla, id_col, id, col) {
       if (is.null(catalogo_rv())) return(id)
       x <- catalogo_rv()[[tabla]][[col]][catalogo_rv()[[tabla]][[id_col]] == id]; if (length(x)) x[1] else id
     }
     # CÓDIGO DEL INDICADOR (define el nombre de los archivos): se toma directo de la opción elegida.
-    # Con catálogo: el id_cmar_gfw y el nombre del indicador se buscan por el código corto (único).
+    # Con catálogo: el id del indicador (hoja indicator) y su nombre se buscan por el código corto (único).
     codigo         <- if (is.null(catalogo_rv())) input$codigo else input$codigo_indicador
-    meta_indicator <- if (is.null(catalogo_rv())) input$meta_indicator else lbl("indicadores", "codigo_corto", codigo, "id_cmar_gfw")
+    meta_indicator <- if (is.null(catalogo_rv())) input$meta_indicator else lbl("indicadores", "codigo_corto", codigo, "indicator")
+    # PARÁMETROS METODOLÓGICOS: con catálogo vienen de la hoja indicator_species; sin catálogo, del paso 3.
+    par <- function(col, entrada) if (is.null(catalogo_rv())) entrada else as.character(lbl("indicadores", "codigo_corto", codigo, col))
+    tipo_metrica   <- par("estadistico_anual", input$tipo_metrica %||% "mediana")
+    interpretacion <- par("interpretacion", input$tipo_interpretacion %||% "A")
+    anios_base     <- suppressWarnings(as.integer(par("anios_linea_base", input$anios_base %||% "5")))   # NA si no aplica
+    sin_avp <- if (interpretacion == "por_definir") "la interpretación del indicador aún está por definir"
+               else if (is.na(anios_base)) "el indicador no usa línea base (valores anuales calculados por el científico)" else ""
     list(
       col_anio = input$col_anio, col_valor = input$col_valor,
       tipo_esfuerzo = input$tipo_esfuerzo, esf1 = input$esf1, esf2 = input$esf2,
-      col_dueno = input$col_dueno, dato_dueno = input$dato_dueno,
-      col_institucion = input$col_institucion, dato_institucion = input$dato_institucion,
-      col_contacto = input$col_contacto, dato_contacto = input$dato_contacto, web = input$web,
+      dato_institucion = input$dato_institucion, dato_dueno = input$dato_dueno,
+      dato_contacto = input$dato_contacto, web = input$web,
       meta_species = input$meta_species, meta_indicator = meta_indicator, meta_area = input$meta_area,
       codigo = codigo,
-      especie_txt = lbl("especies", "especie_id", input$meta_species, "label_es"),
-      indicador_txt = if (is.null(catalogo_rv())) meta_indicator else lbl("indicadores", "codigo_corto", codigo, "indicador_es"),
-      eje_y = { e <- lbl("indicadores", "codigo_corto", codigo, "eje_y_es"); if (is.null(catalogo_rv()) || is.na(e)) input$unidad else e },
-      area_txt = lbl("areas", "area_id", input$meta_area, "label_es"),
-      tipo_metrica = input$tipo_metrica,
-      tipo_metrica_txt = c(mediana = "Mediana", promedio = "Promedio", valor_directo = "Valor directo")[[input$tipo_metrica]],
-      tipo_interpretacion = input$tipo_interpretacion,
-      anios_base = as.integer(input$anios_base),
+      especie_txt = lbl("especies", "id", input$meta_species, "label_es"),
+      indicador_txt = if (is.null(catalogo_rv())) meta_indicator else lbl("indicadores", "codigo_corto", codigo, "label_es_long"),
+      eje_y = { e <- lbl("indicadores", "codigo_corto", codigo, "y_axis_es"); if (is.null(catalogo_rv()) || is.na(e)) input$unidad else e },
+      area_txt = lbl("areas", "id", input$meta_area, "label_es"),
+      tipo_metrica = tipo_metrica,
+      tipo_metrica_txt = c(mediana = "Mediana", promedio = "Promedio", valor_directo = "Valor directo")[[tipo_metrica]],
+      tipo_interpretacion = interpretacion,
+      tipo_interpretacion_txt = c(A = "A · valores altos = condición favorable",
+                                  B = "B · valores altos = condición desfavorable",
+                                  por_definir = "Por definir")[[interpretacion]],
+      anios_base = anios_base, sin_avp = sin_avp,
       unidad = input$unidad, sitios = input$sitios, estacion = input$estacion
     )
   })
 
-  # ---- Paso 4: cálculo ----
+  ## Paso 4 · Cálculo, resultados y descargas ----
   resultado <- eventReactive(input$calcular, {
     d <- datos(); cfg <- configuracion()
     faltan <- c(
       if (is.null(d)) "su archivo de datos (paso 1)",
+      if (!nzchar(trimws(cfg$dato_institucion)) || !nzchar(trimws(cfg$dato_dueno)) || !nzchar(trimws(cfg$dato_contacto)))
+        "el propietario del dato, el nombre y el correo del punto de contacto (paso 2)",
       if (!nzchar(cfg$meta_species %||% "") || !nzchar(cfg$meta_indicator %||% "") || !nzchar(cfg$meta_area %||% "")) "especie, indicador y área (paso 3)",
       if (!nzchar(cfg$codigo %||% "")) "el código corto del indicador (paso 3)",
       if (!nzchar(trimws(cfg$unidad))) "la unidad de medida de sus datos (paso 3)",
@@ -676,16 +766,23 @@ server <- function(input, output, session) {
   output$bloque_resultados <- renderUI({
     r <- resultado(); req(isTRUE(r$ok))
     tagList(
-      layout_columns(col_widths = c(3, 3, 3, 3),
-        value_box("P10", f2(r$P10, 3)), value_box("P25", f2(r$P25, 3)),
-        value_box("P50 (mediana)", f2(r$P50, 3)), value_box("P75", f2(r$P75, 3))),
-      card(card_header(paste0("Indicador anual · línea base: ", r$base_txt)),
+      if (r$avp_ok) tagList(
+        tags$h5("Umbrales de comparación: percentiles de la línea base"),
+        ayuda(paste0("Se calculan con los valores de los años de línea base (", r$base_txt, "). ",
+                     "El valor de cada año se compara con estos umbrales para asignarle su categoría: ",
+                     "Crítico, Alerta, Estable, Bueno o Muy bueno.")),
+        layout_columns(col_widths = c(3, 3, 3, 3),
+          value_box("P10", f2(r$P10, 3)), value_box("P25", f2(r$P25, 3)),
+          value_box("P50 (mediana)", f2(r$P50, 3)), value_box("P75", f2(r$P75, 3)))),
+      card(card_header(if (r$avp_ok) paste0("Indicador anual · línea base: ", r$base_txt) else "Indicador anual"),
            plotOutput("grafico", height = "420px")),
       card(card_header("Valores por año (RIC = rango intercuartílico · DE = desviación estándar)"),
            div(class = "tabla-chica", tableOutput("tabla_anual"))),
       layout_columns(col_widths = c(12),
         card(card_header("Así aparecerá en Marine Manager (texto)"),
-             p(texto_fuente(r, configuracion())),
+             p(tags$b("Análisis: "), texto_modelo(r)),
+             p(tags$b("Comentarios: "), texto_fuente(r, configuracion())),
+             p(tags$b("Fuente de datos: "), texto_fuente_datos(r)),
              tags$hr(),
              tags$p(class = "text-muted small", "Solo para su referencia (no se publica):"),
              p(texto_avp(r, configuracion())),
@@ -724,4 +821,5 @@ server <- function(input, output, session) {
     content  = function(file) crear_reporte_pdf(file, resultado(), configuracion()))
 }
 
+# 9. Iniciar la aplicación -------------------------------------------------------
 shinyApp(ui, server)

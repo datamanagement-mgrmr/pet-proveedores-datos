@@ -128,7 +128,7 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./manual.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Manual para proveedores de datos</span></a>
+  <a href="./manual.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Manual</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -236,8 +236,8 @@ Nota
 <td>Herramienta de alerta temprana: compara el valor anual del indicador contra percentiles (P10, P25, P50, P75) calculados sobre una línea base histórica. Se usa cuando hay una línea base representativa de 5 o 10 años. Útil para indicadores con alta variabilidad y distribuciones no normales.</td>
 </tr>
 <tr class="even">
-<td><strong>Modelos Aditivos Generalizados Mixtos (GAMM)</strong></td>
-<td>Análisis de tendencia a largo plazo. Se aplica a indicadores con series &gt;10 años y ≥30-40 réplicas independientes, complementando el AVP.</td>
+<td><strong>Modelo estadístico de tendencia</strong></td>
+<td>Análisis de tendencia a largo plazo, complementario al AVP, para indicadores con series de 10 años o más y suficientes réplicas independientes. El tipo de modelo (por ejemplo, GAM o GAMM) depende del indicador.</td>
 </tr>
 </tbody>
 </table>
@@ -267,6 +267,10 @@ Nota
 <tr class="odd">
 <td><strong>Si no se alcanza ningún umbral</strong></td>
 <td>Se mantiene el cálculo del indicador anual simple hasta alcanzar el umbral mínimo requerido para construir la línea base.</td>
+</tr>
+<tr class="even">
+<td><strong>Cómo eligen los años la aplicación y el código de R</strong></td>
+<td>5 años: los primeros 5 años con ≥20 réplicas, dentro de un rango de 10 años (si un año no llega a 20, se usa el siguiente). 10 años: los primeros 10 años con valor anual, dentro de un rango de 20 años.</td>
 </tr>
 </tbody>
 </table>
@@ -435,7 +439,7 @@ Nota
 </section>
 <section id="excepción-metodológica" class="level3">
 <h3 class="anchored" data-anchor-id="excepción-metodológica">7. Excepción metodológica</h3>
-<p>Los indicadores basados en foto-identificación con modelos de <strong>Captura-Marca-Recaptura</strong> propios (ej. tamaño poblacional de tiburón ballena, abundancia de ballena jorobada en el Pacífico Sureste y Noreste) NO usan AVP ni GAMM: cuentan con sus propios modelos poblacionales (Cormack-Jolly-Seber, modelos de espacio de estados, CKMR) que ya estiman tamaño poblacional y tendencia.</p>
+<p>Los indicadores basados en foto-identificación con modelos de <strong>Captura-Marca-Recaptura</strong> propios (ej. tamaño poblacional de tiburón ballena, abundancia de ballena jorobada en el Pacífico Sureste y Noreste) NO usan AVP ni el modelo estadístico de tendencia: cuentan con sus propios modelos poblacionales (Cormack-Jolly-Seber, modelos de espacio de estados, CKMR) que ya estiman tamaño poblacional y tendencia.</p>
 <p>Comparaciones entre poblaciones no son posibles (ballenas, entre otros).</p>
 </section>
 <section id="unidades-poblacionales-y-etapas-de-vida" class="level3">
@@ -1423,8 +1427,8 @@ Nota
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./manual.html" class="pagination-link" aria-label="Manual para proveedores de datos">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Manual para proveedores de datos</span></span>
+      <a href="./manual.html" class="pagination-link" aria-label="Manual">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Manual</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

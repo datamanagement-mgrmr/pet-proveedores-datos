@@ -127,7 +127,7 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./manual.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Manual para proveedores de datos</span></a>
+  <a href="./manual.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Manual</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,7 +152,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#sec-h1" id="toc-sec-h1" class="nav-link active" data-scroll-target="#sec-h1">Herramienta 1 · Referencia metodológica</a></li>
   <li><a href="#sec-h2" id="toc-sec-h2" class="nav-link" data-scroll-target="#sec-h2">Herramienta 2 · Plantillas de datos</a></li>
-  <li><a href="#sec-h3" id="toc-sec-h3" class="nav-link" data-scroll-target="#sec-h3">Herramienta 3 · Aplicación de cálculo</a></li>
+  <li><a href="#sec-h3" id="toc-sec-h3" class="nav-link" data-scroll-target="#sec-h3">Herramienta 3 · Aplicación de cálculo · <em>solo Ruta B</em></a></li>
   <li><a href="#sec-h4" id="toc-sec-h4" class="nav-link" data-scroll-target="#sec-h4">Herramienta 4 · Catálogo de vocabulario</a></li>
   <li><a href="#manual-y-presentación" id="toc-manual-y-presentación" class="nav-link" data-scroll-target="#manual-y-presentación">Manual y presentación</a></li>
   </ul>
@@ -180,69 +180,56 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Aquí puede descargar todas las herramientas del kit en su versión más reciente. El <a href="./manual.html">Manual</a> le indica cuándo usar cada una.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Herramienta</th>
-<th style="text-align: center;">Ruta A · datos crudos</th>
-<th style="text-align: center;">Ruta B · datos calculados</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1 · Referencia metodológica</td>
-<td style="text-align: center;">Sí</td>
-<td style="text-align: center;">Sí</td>
-</tr>
-<tr class="even">
-<td>2 · Plantillas de datos</td>
-<td style="text-align: center;">Sí</td>
-<td style="text-align: center;">Sí</td>
-</tr>
-<tr class="odd">
-<td>3 · Aplicación de cálculo</td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;">Sí</td>
-</tr>
-<tr class="even">
-<td>4 · Catálogo de vocabulario</td>
-<td style="text-align: center;">Sí</td>
-<td style="text-align: center;">Sí</td>
-</tr>
-</tbody>
-</table>
+<p>Aquí puede descargar todas las herramientas del kit en su versión más reciente. El <a href="./manual.html">Manual</a> le indica cuándo usar cada una. Las herramientas 1, 2 y 4 sirven para las dos rutas; la 3, solo para la Ruta B.</p>
 <section id="sec-h1" class="level2">
 <h2 class="anchored" data-anchor-id="sec-h1">Herramienta 1 · Referencia metodológica</h2>
 <p>Qué estadístico anual, medida de dispersión, tipo de interpretación, línea base y variables de esfuerzo corresponden a cada indicador.</p>
-<p><a href="./referencia.html" class="btn btn-primary">Leer en línea</a> <a href="descargas/H1_referencia-metodologica.docx" class="btn btn-outline-primary" download="H1_referencia-metodologica.docx">Descargar en Word</a></p>
+<p><a href="./referencia.html" class="btn btn-primary">Leer en línea</a></p>
+<p>También: <a href="descargas/H1_referencia-metodologica.pdf" download="H1_referencia-metodologica.pdf">descargarla en PDF</a></p>
 </section>
 <section id="sec-h2" class="level2">
 <h2 class="anchored" data-anchor-id="sec-h2">Herramienta 2 · Plantillas de datos</h2>
-<p>Un solo Excel con cuatro hojas: diccionario_crudos y datos_crudos (Ruta A), y diccionario_calculados y datos_calculados (Ruta B). Cada hoja de datos viene con su diccionario, que describe cada columna.</p>
-<p><a href="descargas/H2_plantillas-datos.xlsx" class="btn btn-outline-primary" download="H2_plantillas-datos.xlsx">Descargar Excel</a></p>
+<p>Un solo Excel con cuatro hojas: readme_crudos y data_crudos (Ruta A), y readme_calculados y data_calculados (Ruta B). Cada hoja de datos viene con su readme, que describe cada columna.</p>
+<p><a href="descargas/H2_plantillas-datos.xlsx" class="btn btn-primary" download="H2_plantillas-datos.xlsx">Descargar Excel</a></p>
 </section>
 <section id="sec-h3" class="level2">
-<h2 class="anchored" data-anchor-id="sec-h3">Herramienta 3 · Aplicación de cálculo</h2>
+<h2 class="anchored" data-anchor-id="sec-h3">Herramienta 3 · Aplicación de cálculo · <em>solo Ruta B</em></h2>
 <p>Calcula el valor anual de su indicador y su evaluación AVP, y genera el archivo .csv para Marine Manager y un reporte de revisión en PDF. Vea cómo usarla en el <a href="./manual.html#sec-ruta-b">paso 6B del Manual</a>.</p>
-<p><strong>En línea (recomendado).</strong> No necesita instalar nada: la aplicación corre en su navegador y sus archivos no se envían a ningún servidor.</p>
 <p><a href="app-web/index.html" class="btn btn-primary" target="_blank">Abrir la aplicación en línea</a></p>
-<p><strong>En RStudio.</strong> Descargue estos dos archivos y guárdelos en una misma carpeta. Luego abra app.R en RStudio y haga clic en “Run App”.</p>
-<p><a href="descargas/app.R" class="btn btn-outline-primary" download="app.R">Descargar app.R</a> <a href="descargas/H4_catalogo-vocabulario.xlsx" class="btn btn-outline-primary" download="H4_catalogo-vocabulario.xlsx">Descargar Catálogo (.xlsx)</a></p>
-<p><strong>Para probarla.</strong> Un archivo con datos ficticios para ver cómo funciona la aplicación antes de usar sus propios datos.</p>
-<p><a href="descargas/ejemplo_ficticio_SLE-01_cocos_island.csv" class="btn btn-outline-secondary" download="ejemplo_ficticio_SLE-01_cocos_island.csv">Descargar datos de ejemplo (.csv)</a></p>
-<p><strong>Opcional: el código en R.</strong> Para quien quiera revisar cómo se hacen los cálculos, paso a paso y comentado.</p>
-<p><a href="descargas/codigo-R_calculo-indicadores-sinGAMM.html" class="btn btn-outline-secondary" target="_blank">Leer el código en R</a></p>
+<p>No necesita instalar nada: la aplicación corre en su navegador y sus archivos no se envían a ningún servidor.</p>
+<p>También:</p>
+<ul>
+<li><strong>Para probarla:</strong> <a href="descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv" download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv">datos de ejemplo (.csv)</a>, ficticios, para ver cómo funciona antes de usar sus datos.</li>
+<li><strong>Para usarla en RStudio:</strong> <a href="descargas/app.R" download="app.R">app.R</a> y el <a href="descargas/H4_catalogo-vocabulario.xlsx" download="H4_catalogo-vocabulario.xlsx">Catálogo (.xlsx)</a>.</li>
+<li><strong>Opcional:</strong> <a href="descargas/codigo-R_calculo-indicadores-sinGAMM.html" target="_blank">leer el código en R</a>, paso a paso y comentado, para quien quiera revisar cómo se hacen los cálculos.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Cómo usarla en RStudio
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Descargue app.R y el Catálogo, y guárdelos en una misma carpeta. Luego abra app.R en RStudio y haga clic en “Run App”.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="sec-h4" class="level2">
 <h2 class="anchored" data-anchor-id="sec-h4">Herramienta 4 · Catálogo de vocabulario</h2>
-<p>Los nombres aceptados de especies, indicadores, áreas de estudio y medidas de dispersión. Úselo para escribir estos datos siempre igual en sus archivos.</p>
-<p><a href="descargas/H4_catalogo-vocabulario.xlsx" class="btn btn-outline-primary" download="H4_catalogo-vocabulario.xlsx">Descargar Excel</a></p>
+<p>Los nombres aceptados de especies, indicadores (con su código corto por especie, ej. SLE-01, y sus parámetros metodológicos), áreas de estudio y medidas de dispersión. Use siempre la columna id de cada hoja: es el nombre exacto que reconoce Marine Manager.</p>
+<p><a href="descargas/H4_catalogo-vocabulario.xlsx" class="btn btn-primary" download="H4_catalogo-vocabulario.xlsx">Descargar Excel</a></p>
 </section>
 <section id="manual-y-presentación" class="level2">
 <h2 class="anchored" data-anchor-id="manual-y-presentación">Manual y presentación</h2>
 <p>Para leer sin conexión o imprimir.</p>
-<p><a href="descargas/Manual_proveedores_datos.docx" class="btn btn-outline-primary" download="Manual_proveedores_datos.docx">Manual en Word</a> <a href="descargas/presentacion-kit.pdf" class="btn btn-outline-primary" download="presentacion-kit.pdf">Presentación en PDF</a> <a href="descargas/presentacion-kit.pptx" class="btn btn-outline-primary" download="presentacion-kit.pptx">Presentación en PowerPoint</a></p>
+<p><a href="descargas/Manual_proveedores_datos.pdf" class="btn btn-outline-primary" download="Manual_proveedores_datos.pdf">Manual en PDF</a></p>
+<p>También: la presentación del kit en <a href="descargas/presentacion-kit.pdf" download="presentacion-kit.pdf">PDF</a> o en <a href="descargas/presentacion-kit.pptx" download="presentacion-kit.pptx">PowerPoint</a></p>
 
 
 </section>
