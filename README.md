@@ -24,7 +24,7 @@ Hay tres tipos de archivos:
 | `descargas/` | Herramientas que descarga el proveedor. Casi todas son maestras (H2, H4, `app.R`, CSV de ejemplo, presentación); tres son generadas (ver abajo) | Maestro + generado |
 | `images/` | Logos y figuras del Manual | Maestro |
 | `codigo-ejemplo/` | Código de R de ejemplo (`.qmd`); genera su HTML en `descargas` | Maestro |
-| `word/` | Genera los Word del Manual y de la Referencia en `descargas` | Configuración |
+| `word/` | Genera los PDF del Manual y de la Referencia en `descargas` (incluye la letra en `word/fuentes`) | Configuración |
 | `mantenimiento/actualizar_app.R` | Ayudante interno: prepara la aplicación en línea | Configuración |
 | `_quarto.yml`, `styles.css` | Menú, logo y estilo del sitio | Configuración |
 | `app/`, `app-web/` | Copia de la app y versión en línea (las llena `actualizar_app.R`) | Generado |
@@ -32,7 +32,7 @@ Hay tres tipos de archivos:
 
 En `descargas/` **no se editan a mano** estos tres, porque se generan:
 
-- `Manual_proveedores_datos.docx` y `H1_referencia-metodologica.docx` → salen de `manual.qmd` y `referencia.qmd` con `quarto render word`.
+- `Manual_proveedores_datos.pdf` y `H1_referencia-metodologica.pdf` → salen de `manual.qmd` y `referencia.qmd` con `quarto render word`.
 - `codigo-R_calculo-indicadores-sinGAMM.html` → sale de `codigo-ejemplo/` con `quarto render codigo-ejemplo`.
 
 ## Cómo actualizar el sitio
@@ -40,7 +40,7 @@ En `descargas/` **no se editan a mano** estos tres, porque se generan:
 Abra `pet-proveedores-datos.Rproj` en RStudio y siga solo los pasos que apliquen:
 
 1.  **Cambió un texto** del Manual, la Referencia u otra página: edite el `.qmd`. Para ver cómo queda mientras edita, escriba en la pestaña *Terminal* de RStudio: `quarto preview`.
-2.  **Cambió el Manual o la Referencia:** regenere sus versiones en Word con `quarto render word`.
+2.  **Cambió el Manual o la Referencia:** regenere sus versiones en PDF con `quarto render word`.
 3.  **Cambió una herramienta** (Excel, app.R, catálogo, presentación): reemplace el archivo en `descargas/` con el mismo nombre.
 4.  **Cambió app.R o el catálogo:** ejecute `mantenimiento/actualizar_app.R` en RStudio (botón *Source*).
 5.  **Cambió el código de R de ejemplo:** edite `codigo-ejemplo/codigo-R_calculo-indicadores-sinGAMM.qmd` y regenere su HTML con `quarto render codigo-ejemplo`.

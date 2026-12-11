@@ -16,9 +16,9 @@ Kit para proveedores de datos del Plan Regional de Monitoreo de Especies Priorit
 | Carpeta o archivo | Qué es | Tipo |
 |------------------------|------------------------|------------------------|
 | `index.qmd`, `manual.qmd`, `referencia.qmd`, `herramientas.qmd` | Páginas del sitio | Maestro |
-| `descargas/` | H2, H4, `app.R`, CSV de ejemplo, presentación (maestros) + Word del Manual y H1 y HTML del código (generados) | Maestro + generado |
+| `descargas/` | H2, H4, `app.R`, CSV de ejemplo, presentación (maestros) + PDF del Manual y H1 y HTML del código (generados) | Maestro + generado |
 | `codigo-ejemplo/` | `.qmd` del código de ejemplo; `quarto render codigo-ejemplo` deja el HTML en `descargas` | Maestro |
-| `word/` | Genera los Word del Manual y H1 en `descargas` (`quarto render word`) | Configuración |
+| `word/` | Genera los PDF del Manual y H1 en `descargas` (`quarto render word`; desde el 11 dic con Typst, ya no en Word). Letra en `word/fuentes` | Configuración |
 | `mantenimiento/actualizar_app.R` | Copia `descargas/app.R` + H4 a `app/` y exporta `app-web/` con Shinylive | Configuración |
 | `mantenimiento/` (documentación) | Este traspaso, `guia_interna_mantener_kit.docx` (Guía interna) y `anexo_app_shiny.docx` (Anexo de la app). Se actualizan junto con los cambios | Interno (el repo es público) |
 | `app/`, `app-web/`, `docs/` | Generados: no se editan | Generado |

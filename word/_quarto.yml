@@ -1,18 +1,35 @@
-# Genera las versiones en Word del Manual y de la Referencia metodológica
+# Genera las versiones en PDF del Manual y de la Referencia metodológica
 # a partir de los mismos .qmd del sitio. Se ejecuta con: quarto render word
+# (la carpeta conserva el nombre "word" para no cambiar el comando).
 project:
   output-dir: ../descargas
 
-# Dirección del sitio publicado: los enlaces del Word apuntan aquí
+# Dirección del sitio publicado: los enlaces del PDF apuntan aquí
 sitio: "https://datamanagement-mgrmr.github.io/pet-proveedores-datos/"
 
 lang: es
 format:
-  docx:
-    reference-doc: plantilla-estilos.docx
+  typst:
     resource-path: [".", ".."]
     fig-cap-location: bottom
+    papersize: us-letter
+    margin: {x: 2cm, y: 2.2cm}
+    mainfont: "Source Sans 3"
+    fontsize: 10.5pt
+    # Letra incluida en word/fuentes (licencia libre SIL OFL), para que el PDF se vea igual en cualquier computadora
+    font-paths: [fuentes, word/fuentes]
     toc: false
+    include-in-header:
+      - text: |
+          #show heading: set text(fill: rgb("#1F4E5F"))
+          #show heading.where(level: 1): set text(size: 20pt)
+          #show heading.where(level: 2): it => block(above: 1.6em, below: 0.8em, stroke: (bottom: 0.6pt + rgb("#C9D6D8")), inset: (bottom: 4pt), width: 100%, it)
+          #show link: set text(fill: rgb("#0F7A6C"))
+          #set table(stroke: 0.5pt + rgb("#C9D6D8"))
+          #set table(fill: (x, y) => if y == 0 { rgb("#EAF1F2") })
+          #show table: set text(size: 9pt, hyphenate: true)
+          #show table: set par(justify: false)
+          #set page(footer: context [#set text(size: 8.5pt, fill: rgb("#5F6C7B")); Kit de herramientas para proveedores de datos · PET #h(1fr) #counter(page).display()])
 filters:
   - enlaces-sitio.lua
 crossref:

@@ -8,7 +8,7 @@ Qué estadístico anual, medida de dispersión, tipo de interpretación, línea 
 
 [Leer en línea](referencia.qmd){.btn .btn-primary}
 
-También: [descargarla en Word](descargas/H1_referencia-metodologica.docx){download="H1_referencia-metodologica.docx"}
+También: [descargarla en PDF](descargas/H1_referencia-metodologica.pdf){download="H1_referencia-metodologica.pdf"}
 
 ## Herramienta 2 · Plantillas de datos {#sec-h2}
 
@@ -46,6 +46,6 @@ Los nombres aceptados de especies, indicadores (con su código corto por especie
 
 Para leer sin conexión o imprimir.
 
-[Manual en Word](descargas/Manual_proveedores_datos.docx){.btn .btn-outline-primary download="Manual_proveedores_datos.docx"}
+[Manual en PDF](descargas/Manual_proveedores_datos.pdf){.btn .btn-outline-primary download="Manual_proveedores_datos.pdf"}
 
 También: la presentación del kit en [PDF](descargas/presentacion-kit.pdf){download="presentacion-kit.pdf"} o en [PowerPoint](descargas/presentacion-kit.pptx){download="presentacion-kit.pptx"}

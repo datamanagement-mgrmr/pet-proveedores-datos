@@ -58,7 +58,7 @@ Las dos rutas terminan igual: su indicador publicado en Marine Manager, con su i
 
 **5.** Revise la calidad de su archivo antes de usar la aplicación o de entregarlo, sea Ruta A o B. Empiece por estas cinco preguntas:
 
-![Cinco preguntas para revisar la calidad de sus datos y cómo revisarlas en Excel.](images/revision-calidad.png){fig-alt="Cinco preguntas de revisión: ¿está completo?, ¿es consistente?, ¿los valores son posibles?, ¿hay filas repetidas? y ¿vacío o cero?, cada una con un truco para revisarla en Excel."}
+![](images/revision-calidad.png){fig-alt="Cinco preguntas de revisión: ¿está completo?, ¿es consistente?, ¿los valores son posibles?, ¿hay filas repetidas? y ¿vacío o cero?, cada una con un truco para revisarla en Excel."}
 
 Y luego confirme cada punto de esta lista:
 
