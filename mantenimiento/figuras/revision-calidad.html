@@ -1,0 +1,39 @@
+<!-- Fuente de la figura de revisión de calidad del Manual (paso 5). Para actualizarla: abrir en Chrome
+     y capturar el bloque principal a 2x (o con Playwright: locator(".w").screenshot, device_scale_factor=2).
+     Se guarda como images/revision-calidad.png. -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"DejaVu Sans",Arial,sans-serif;color:#1f2933}
+.w{width:1520px;padding:30px 45px;box-sizing:content-box}
+h1{font-size:36px;margin:0 0 6px} .sub{color:#5f6c7b;font-size:20px;margin-bottom:28px}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.c{border:2px solid #0f7a6c;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.t{background:#0f7a6c;color:#fff;padding:18px 20px;display:flex;gap:14px;align-items:center;height:100px;box-sizing:border-box}
+.n{min-width:40px;height:40px;border-radius:50%;background:#fff;color:#0f7a6c;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.t b{font-size:22px;line-height:1.2}
+.q{padding:18px 20px 14px;font-size:18px;line-height:1.45;height:200px;box-sizing:border-box}
+.x{background:#e6f3ef;padding:16px 20px;font-size:16px;line-height:1.45;color:#134e48;height:175px;box-sizing:border-box}
+.x span{display:block;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:#0f7a6c}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:14px;background:#fff;border:1px solid #b9ddd4;border-radius:4px;padding:0 5px;white-space:nowrap}
+.pie{margin-top:22px;font-size:17px;color:#5f6c7b}
+</style></head><body><div class="w">
+<h1>Cinco preguntas antes de entregar sus datos</h1>
+<div class="sub">Revíselas antes de usar la aplicación o de enviar su archivo. Todas se pueden revisar en Excel, sin programar.</div>
+<div class="g">
+ <div class="c"><div class="t"><div class="n">1</div><b>¿Está completo?</b></div>
+  <div class="q">Están todos los años y sitios acordados, con suficientes réplicas por año. Las réplicas sin la especie también están, con valor 0.</div>
+  <div class="x"><span>Cómo revisarlo</span>Haga una tabla dinámica con el año en filas y la cuenta de registros: ¿falta algún año o tiene pocas réplicas?</div></div>
+ <div class="c"><div class="t"><div class="n">2</div><b>¿Es consistente?</b></div>
+  <div class="q">Todos los años se muestrearon igual: mismo método, mismos sitios, misma época. Los nombres se escriben siempre igual.</div>
+  <div class="x"><span>Cómo revisarlo</span>Abra la flecha de filtro de la columna de sitio o especie: ¿aparece el mismo nombre escrito de dos formas? (<code>Roca Sucia</code> y <code>Roca sucia</code>)</div></div>
+ <div class="c"><div class="t"><div class="n">3</div><b>¿Los valores son posibles?</b></div>
+  <div class="q">Los valores están en la unidad del Plan, sin negativos ni cifras imposibles, y el esfuerzo es mayor que 0.</div>
+  <div class="x"><span>Cómo revisarlo</span>Ordene la columna de valor de menor a mayor y mire los primeros y los últimos: ¿hay algún error de digitación?</div></div>
+ <div class="c"><div class="t"><div class="n">4</div><b>¿Hay filas repetidas?</b></div>
+  <div class="q">Cada réplica aparece una sola vez. Una fila copiada dos veces cuenta doble en el promedio.</div>
+  <div class="x"><span>Cómo revisarlo</span>Ordene por fecha y sitio, y busque filas idénticas una debajo de otra.</div></div>
+ <div class="c"><div class="t"><div class="n">5</div><b>¿Vacío o cero?</b></div>
+  <div class="q">Un 0 significa que se muestreó y no se observó la especie. Una celda vacía significa que no hay dato.</div>
+  <div class="x"><span>Cómo revisarlo</span>En el filtro de la columna de valor, elija <code>(Vacías)</code>: ¿cada una es de verdad un dato faltante, o debería ser 0?</div></div>
+</div>
+<div class="pie">Si encuentra algo que no sabe cómo resolver, escríbanos antes de entregar: es más fácil corregirlo ahora que después de publicado.</div>
+</div></body></html>

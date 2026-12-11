@@ -6,22 +6,22 @@ Aquí encontrará siempre la versión más actualizada del Manual y de las herra
 
 ## Antes de empezar: la metodología del Plan
 
-La forma de calcular y evaluar los indicadores (línea base, percentiles y categorías del Ámbito de Variación Permisible) se describe en el capítulo de cálculos del Plan Regional de Monitoreo. Le recomendamos leerlo para entender la metodología antes de preparar sus datos.
+La forma de calcular y evaluar los indicadores (línea base, percentiles y categorías del Ámbito de Variación Permisible) se describe en el Capítulo 8 del Plan Regional de Monitoreo. Le recomendamos leerlo para entender la metodología antes de preparar sus datos:
 
 [Leer el Plan Regional de Monitoreo](https://drive.google.com/file/d/1-G_F7ugj53-c2q_byFD15HCKHz8Bs5O3/view){.btn .btn-primary target="_blank"}
 
 ## Cómo usar este sitio
 
 | Capítulo | Para qué sirve |
-|----|----|
-| [Manual para proveedores de datos](manual.qmd) | Los 11 pasos, en 4 etapas, para preparar y entregar sus datos. Empiece aquí. |
+|------------------------------------|------------------------------------|
+| [Manual](manual.qmd) | Los 11 pasos, en 4 etapas, para preparar y entregar sus datos. Empiece aquí. |
 | [Referencia metodológica](referencia.qmd) | Los conceptos generales y el detalle exacto de su indicador: estadístico anual, dispersión, interpretación y línea base. |
 | [Herramientas](herramientas.qmd) | Descargue las plantillas, el catálogo y la aplicación de cálculo. |
 
 Hay dos formas de participar:
 
--   **Ruta A · datos crudos:** usted entrega sus datos depurados y MigraMar calcula el indicador.
--   **Ruta B · datos calculados:** usted calcula su indicador con la [aplicación de cálculo](manual.qmd#sec-ruta-b), que puede usar en línea sin instalar nada.
+- **Ruta A · datos crudos:** usted entrega sus datos depurados y MigraMar calcula el indicador.
+- **Ruta B · datos calculados:** usted calcula su indicador con la [aplicación de cálculo](manual.qmd#sec-ruta-b), que puede usar en línea sin instalar nada.
 
 El Manual le ayuda a decidir cuál le conviene.
 
@@ -29,7 +29,9 @@ El Manual le ayuda a decidir cuál le conviene.
 
 Un resumen del kit en diapositivas, para quien prefiere verlo así antes de leer el Manual.
 
-<iframe src="descargas/presentacion-kit.pdf" class="visor-pdf" title="Presentación del kit de herramientas"></iframe>
+<iframe src="descargas/presentacion-kit.pdf" class="visor-pdf" title="Presentación del kit de herramientas">
+
+</iframe>
 
 [Descargar en PDF](descargas/presentacion-kit.pdf){.btn .btn-outline-primary download="presentacion-kit.pdf"} [Descargar en PowerPoint](descargas/presentacion-kit.pptx){.btn .btn-outline-primary download="presentacion-kit.pptx"}
 
