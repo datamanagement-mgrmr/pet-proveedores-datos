@@ -17,6 +17,7 @@ labels: ["app", "codigo-ejemplo"]
 - [ ] `manual.qmd` (¿cambian pasos o la Fig. 3?)
 - [ ] H2, H4 o `referencia.qmd` (¿aplica?)
 - [ ] Presentación y Anexo de la app (¿cambian capturas o piezas?)
+- [ ] Fecha de versión actualizada en cada archivo que cambió
 
 **Publicar**
 - [ ] Probar con Run App y el CSV de ejemplo

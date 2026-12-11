@@ -1,6 +1,6 @@
 # Referencia metodológica {#sec-referencia}
 
-*Herramienta 1 · Detalle metodológico por indicador · Versión del 23 de noviembre de 2026*
+*Herramienta 1 · Detalle metodológico por indicador · Versión del 11 de diciembre de 2026*
 
 Este capítulo reúne, en un solo lugar, la referencia metodológica que necesita para preparar sus datos o configurar la [aplicación de cálculo](herramientas.qmd#sec-h3) (Herramienta 3). Se recomienda tenerlo a mano junto con el [Manual](manual.qmd): mientras el manual indica los pasos a seguir, esta referencia aporta el detalle metodológico específico de cada indicador.
 

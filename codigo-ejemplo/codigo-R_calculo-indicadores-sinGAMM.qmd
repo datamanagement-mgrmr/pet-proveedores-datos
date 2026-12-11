@@ -2,9 +2,11 @@
 title: "Anexo — Ejemplo guiado del código de R"
 subtitle: "Código de la Herramienta 3 · Cálculo de indicadores del Plan Regional de Monitoreo de Especies Prioritarias del PET"
 author: "Gestión de Datos · MigraMar"
-date: today
+date: 2026-12-11  # fecha de versión: cámbiela cuando cambie este código
 date-format: "D [de] MMMM [de] YYYY"
 lang: es
+language:
+  title-block-published: "Versión del"
 format:
   html:
     theme: default

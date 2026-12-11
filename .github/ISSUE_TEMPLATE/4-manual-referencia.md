@@ -18,6 +18,7 @@ labels: ["manual"]
 - [ ] Si cambian los parámetros de un indicador (Referencia, parte 2): hoja `indicator_species` del H4
 - [ ] Figuras en `images/` (¿aplica?)
 - [ ] Presentación, si resume este contenido
+- [ ] Fecha de versión actualizada en cada archivo que cambió
 
 **Publicar**
 - [ ] `render word` y `render`

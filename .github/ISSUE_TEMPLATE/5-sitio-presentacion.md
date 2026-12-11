@@ -15,6 +15,7 @@ labels: ["sitio"]
 - [ ] El `.qmd` de la página, `_quarto.yml` o `images/`
 - [ ] Si cambia el nombre de un archivo de descargas: enlaces en `herramientas.qmd` (y en `index.qmd` o `manual.qmd`)
 - [ ] Presentación: `descargas/presentacion-kit.pptx` y exportar `presentacion-kit.pdf`
+- [ ] Fecha de versión actualizada en cada archivo que cambió
 
 **Publicar**
 - [ ] `render`

@@ -16,6 +16,7 @@ labels: ["plantillas-H2"]
 - [ ] Si cambian columnas de datos calculados: `app.R` y el código de ejemplo (usar también la plantilla "App y código de ejemplo")
 - [ ] Si cambian las variables mínimas: Fig. 2 del Manual (`mantenimiento/figuras/fig2_correspondencia-columnas.html`)
 - [ ] `manual.qmd` o `referencia.qmd`, si lo explican
+- [ ] Fecha de versión actualizada en cada archivo que cambió
 
 **Publicar**
 - [ ] `render`

@@ -14,7 +14,7 @@ Kit para proveedores de datos del Plan Regional de Monitoreo de Especies Priorit
 ## 2. Estructura del repositorio (ver README.md)
 
 | Carpeta o archivo | Qué es | Tipo |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `index.qmd`, `manual.qmd`, `referencia.qmd`, `herramientas.qmd` | Páginas del sitio | Maestro |
 | `descargas/` | H2, H4, `app.R`, CSV de ejemplo, presentación (maestros) + PDF del Manual y H1 y HTML del código (generados) | Maestro + generado |
 | `codigo-ejemplo/` | `.qmd` del código de ejemplo; `quarto render codigo-ejemplo` deja el HTML en `descargas` | Maestro |
@@ -47,7 +47,7 @@ Rutina de publicación: editar maestros y hacer un commit por tema (los commits 
 - Documentos internos en Word, ahora en `mantenimiento/`: *Guía interna* (actualizada el 9 dic: commit antes de generar; render solo antes del Push) y *Anexo de la app* (aún describe la app anterior).
 - **H2 y H4 nuevos (9 dic, commit hecho, sin Push):**
   - H4: hojas de la plataforma `species`, `indicator`, `area`, `dispersion_type`, `analysis`, `model` (columna `id` en todas) + hoja propia del Kit `indicator_species` (`codigo_corto`, `species`, `indicator`, `nota`; viene del indicators master vía el H4 anterior) + `readme`. Se quitaron espacios sobrantes (incluidos los ids `etp` y `monte_submarino_paramount`).
-  - H2: hojas `readme_crudos`, `data_crudos`, `readme_calculados`, `data_calculados`. Crudos en inglés (`area`, `date`, `day`, `month`, `year`, `value`, `effort_1`, `effort_2`), sin columnas del proveedor. Calculados: columnas nuevas `model`, `significance_p_model`, `estimated_initial_value`, `estimated_final_value`, `net_change_percent`; `analysis` = códigos unidos con `&` sin espacios (`observado&predicho_por_modelo`); p < 0.001 se escribe `<0.001`.
+  - H2: hojas `readme_crudos`, `data_crudos`, `readme_calculados`, `data_calculados`. Crudos en inglés (`area`, `date`, `day`, `month`, `year`, `value`, `effort_1`, `effort_2`), sin columnas del proveedor. Calculados: columnas nuevas `model`, `significance_p_model`, `estimated_initial_value`, `estimated_final_value`, `net_change_percent`; `analysis` = códigos unidos con `&` sin espacios (`observado&predicho_por_modelo`); p \< 0.001 se escribe `<0.001`.
   - **`downloadable` se eliminó** de la plantilla (la usuaria la llena a mano para la plataforma): la app y el código no deben escribirla.
   - `description` (en la plataforma: "Comments") ya **no** lleva los datos del proveedor: la plataforma los muestra aparte como "Fuente de datos" a partir de `data_owner`, `data_owner_website` y `contact_name`. El PDF de revisión imita esa tarjeta (Modelo / Comentarios / Fuente de datos), de forma aproximada.
   - Las descripciones de `readme_calculados` son neutras (no dicen "se escribe a mano"): alguien podría preparar el archivo con otro código.
@@ -81,22 +81,41 @@ La usuaria tiene una **nueva plantilla de datos calculados** (cambios menores) y
 ## 7. Otros pendientes (tal vez algunos se resuelve con el nuevo H2 y H4)
 
 - ~~Logo de Rewild~~: agregado en la portada de la presentación (10 dic); en el sitio ya estaba en `images/logos_organizaciones.png`.
+
 - **Modelo estadístico de tendencia (fase 2):** el tipo de modelo por indicador (GAM, GAMM u otro) aún se decide en equipo y con un estadístico; propuesta en el documento "Árbol de decisión para el análisis de tendencia (GAM / GAMM)" y en el indicators master (columnas AF–AM, hoja 06). La estructura de datos (H2: `analysis`, `model`, columnas del modelo; H4: hoja `model`) ya lo permite, pero la app y el código de ejemplo solo calculan el AVP. En los textos del Kit se habla de "modelo estadístico" en general, no de GAMM.
 
+- **Fechas de versión (11 dic):** cada archivo de `descargas` lleva su propia fecha ("Versión del …"), porque no todos cambian en cada publicación: Manual y Referencia (línea de arriba del .qmd), H2 y H4 (celda A1 de las hojas readme), app.R (comentario inicial y `version_app`, visible al pie de la app), código de ejemplo (`date:` del .qmd) y presentación (portada). Al cambiar un archivo, se actualiza solo su fecha.
+
 - **Global Fishing Watch y Marine Manager:** agregar el logo de Global Fishing Watch y añadir el enlace a Marine Manager cuando el portal esté listo.
+
 - **Formato de archivo para indicadores de recaptura** (reavistamientos, foto-identificación, tasas de crecimiento): aún no está claro qué formato esperar; tal vez la app no pueda leerlos. Definir el formato y si la app los acepta.
+
 - **Varios propietarios del dato (futuro):** a veces hay colaboradores para un mismo indicador. Hoy `data_owner`, `data_owner_website`, `contact_name` y `contact_email` admiten uno solo; hay que definir con la plataforma cómo indicar varios. **Pendiente: escuchar la solución que propone el ingeniero de la plataforma para casos con más de un propietario del dato en una misma línea (indicador).**
+
 - **Valor directo anual y `analysis`:** por definir con expertos. La intención es aplicar AVP y el modelo estadístico de tendencia también a los indicadores de pesca que el Kit trata como "valor directo anual" (como dice el indicators master). Por ahora la app pone `observado` si hay AVP y `no_analisis` si no hay línea base.
+
 - **Indicadores y especies nuevos del catálogo** (`giant_manta`, `sailfish` y 9 indicadores de `indicator` sin renglón en `indicator_species`): aún no están en el indicators master ni tienen parámetros. No van en la Referencia por ahora; cuando se definan, agregar su `codigo_corto` en `indicator_species` y su fila en la Parte 2.
+
 - RTY-02 corresponde a `effective_population_size_based_on_genetics`, pero se deja sin id en `indicator_species` porque por ahora no es relevante.
+
 - Avisar a los ingenieros de la plataforma que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios (en el H4 del Kit ya se quitaron).
+
 - Figuras del Manual (10 dic): Fig. 2 (correspondencia de columnas) se rehízo desde `mantenimiento/figuras/fig2_correspondencia-columnas.html` (abrir en el navegador y capturar a 2x); Fig. 3 se rehará en el commit de parámetros predefinidos (capturas de la app final). Fig. 1 sigue vigente.
+
 - ~~Anexo de la app, sección 4~~: actualizado el 11 dic (capturas numeradas nuevas, tabla de piezas y números de línea). La Guía interna también (CSV nuevo, mapa de `mantenimiento/`, fila de dependencias Referencia → H4, y diseño con cada sección en página nueva).
+
 - **Parámetros predefinidos por indicador (hecho, commit 6):** estadístico anual, interpretación y duración de la línea base son columnas de `indicator_species` (H4): `estadistico_anual`, `interpretacion`, `anios_linea_base`, tomados de la Referencia (si cambia la Referencia, actualizarlas); la app los muestra sin dejar cambiarlos y el proveedor solo escribe la unidad. Decisiones (10 dic): interpretación "Por definir" (8) → no se calcula AVP; línea base "No aplica (modelo poblacional propio)" (4, CMR) → solo valores anuales, sin AVP ni modelo (`no_analisis`); indicadores nuevos sin código corto siguen fuera de la app. El código de R de ejemplo sigue con parámetros escritos a mano.
+
 - Presentación (10 dic): actualizadas las diapositivas 1, 3, 6, 7, 8, 9 y 10 (hojas nuevas, app en línea, capturas nuevas, `description` sin fuente). El PDF se exporta con LibreOffice (Impress). La diapositiva 4 aún muestra miniaturas del Manual anterior (detalle menor).
+
 - Guía interna: la Fig. 2 (recorrido de un cambio) puede mostrar el orden viejo (generar antes del commit); revisar la imagen.
+
 - ~~H4: área duplicada, 11 áreas 12NM sin `label_en`~~: resuelto en el H4 nuevo.
+
 - Manual y Términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
+
 - Presentación (`descargas/presentacion-kit.pptx` y su PDF): revisar contra los cambios.
+
 - Guía interna y Anexo de la app: actualizar con la línea base automática y los cambios de funcionalidad; añadir el flujo de Releases para versiones oficiales.
+
 - Optimización del código (más adelante): posible archivo de funciones compartidas entre app y código de ejemplo.
