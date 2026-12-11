@@ -14,18 +14,32 @@ Mientras este manual indica los pasos a seguir, la [Referencia metodológica](re
 
 **1.** Si MigraMar le compartió una carpeta para entregar sus datos, ubíquela. Si no tiene una, podrá enviarlos por correo.
 
-**2.** Decida su ruta:
+**2.** Decida su ruta. La diferencia es quién calcula el indicador:
 
-- **Ruta A: usted entrega datos crudos** (tal como los recolectó en campo, ya depurados y cumpliendo los requisitos del punto 4) y MigraMar calcula el indicador mediante la app de cálculo.
-- **Ruta B: usted calcula su propio indicador**, con la app de cálculo o con código siguiendo la metodología, y entrega el resultado ya calculado.
+:::: {.columns .rutas}
+::: {.column width="48%"}
+**Ruta A · Usted entrega sus datos crudos**
 
-|   | Ruta A · datos crudos | Ruta B · datos calculados |
-|------------------------|-------------------------|------------------------|
-| **Archivo que entrega** | Datos crudos con columnas mínimas y filtradas para cada indicador (ver punto 4) | Datos en formato exacto de la Plantilla de datos calculados. Puede ver el ejemplo de datos ficticios del kit. |
-| **Diccionario de columnas** | Sí, debe incluirlo (ver ejemplo en Plantilla de datos - hojas readme) | No es necesario |
-| **Debe usar la aplicación de cálculo o código (Herramienta 3)** | No | Sí |
-| **Quién calcula el indicador** | MigraMar, pero se generará un reporte que debe verificar antes de publicar en Marine Manager | Usted |
-| **Qué herramientas requiero revisar** | Herramientas 1, 2 y 4 | Herramientas 1, 2, 3 y 4 |
+1. Prepara su archivo, ya depurado (Etapa 2), y le indica a MigraMar qué columna es cuál ([paso 6A](#sec-ruta-a)).
+2. Lo entrega a MigraMar.
+3. MigraMar calcula el indicador y le envía un reporte.
+4. Usted revisa el reporte y confirma.
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+**Ruta B · Usted calcula su indicador**
+
+1. Prepara su archivo, ya depurado (Etapa 2).
+2. Calcula con la aplicación o con su propio código ([paso 6B](#sec-ruta-b)).
+3. Revisa el reporte que genera la aplicación.
+4. Entrega a MigraMar el resultado y el reporte.
+:::
+::::
+
+Las dos rutas terminan igual: su indicador publicado en Marine Manager, con su institución como fuente de los datos.
 
 **3.** Descargue de la [Caja de herramientas](herramientas.qmd) lo que le corresponda (@fig-kit):
 

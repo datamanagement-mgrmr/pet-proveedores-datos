@@ -31,7 +31,8 @@ book:
     collapse-level: 1
   chapters:
     - index.qmd
-    - manual.qmd
+    - href: manual.qmd
+      text: "Manual"
     - referencia.qmd
     - herramientas.qmd
 

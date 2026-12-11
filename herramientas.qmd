@@ -1,54 +1,51 @@
 # Herramientas {#sec-herramientas}
 
-Aquí puede descargar todas las herramientas del kit en su versión más reciente. El [Manual](manual.qmd) le indica cuándo usar cada una.
-
-| Herramienta | Ruta A · datos crudos | Ruta B · datos calculados |
-|----|:--:|:--:|
-| 1 · Referencia metodológica | Sí | Sí |
-| 2 · Plantillas de datos | Sí | Sí |
-| 3 · Aplicación de cálculo | No | Sí |
-| 4 · Catálogo de vocabulario | Sí | Sí |
+Aquí puede descargar todas las herramientas del kit en su versión más reciente. El [Manual](manual.qmd) le indica cuándo usar cada una. Las herramientas 1, 2 y 4 sirven para las dos rutas; la 3, solo para la Ruta B.
 
 ## Herramienta 1 · Referencia metodológica {#sec-h1}
 
 Qué estadístico anual, medida de dispersión, tipo de interpretación, línea base y variables de esfuerzo corresponden a cada indicador.
 
-[Leer en línea](referencia.qmd){.btn .btn-primary} [Descargar en Word](descargas/H1_referencia-metodologica.docx){.btn .btn-outline-primary download="H1_referencia-metodologica.docx"}
+[Leer en línea](referencia.qmd){.btn .btn-primary}
+
+También: [descargarla en Word](descargas/H1_referencia-metodologica.docx){download="H1_referencia-metodologica.docx"}
 
 ## Herramienta 2 · Plantillas de datos {#sec-h2}
 
 Un solo Excel con cuatro hojas: readme_crudos y data_crudos (Ruta A), y readme_calculados y data_calculados (Ruta B). Cada hoja de datos viene con su readme, que describe cada columna.
 
-[Descargar Excel](descargas/H2_plantillas-datos.xlsx){.btn .btn-outline-primary download="H2_plantillas-datos.xlsx"}
+[Descargar Excel](descargas/H2_plantillas-datos.xlsx){.btn .btn-primary download="H2_plantillas-datos.xlsx"}
 
-## Herramienta 3 · Aplicación de cálculo {#sec-h3}
+## Herramienta 3 · Aplicación de cálculo · *solo Ruta B* {#sec-h3}
 
 Calcula el valor anual de su indicador y su evaluación AVP, y genera el archivo .csv para Marine Manager y un reporte de revisión en PDF. Vea cómo usarla en el [paso 6B del Manual](manual.qmd#sec-ruta-b).
 
-**En línea (recomendado).** No necesita instalar nada: la aplicación corre en su navegador y sus archivos no se envían a ningún servidor.
-
 [Abrir la aplicación en línea](app-web/index.html){.btn .btn-primary target="_blank"}
 
-**En RStudio.** Descargue estos dos archivos y guárdelos en una misma carpeta. Luego abra app.R en RStudio y haga clic en "Run App".
+No necesita instalar nada: la aplicación corre en su navegador y sus archivos no se envían a ningún servidor.
 
-[Descargar app.R](descargas/app.R){.btn .btn-outline-primary download="app.R"} [Descargar Catálogo (.xlsx)](descargas/H4_catalogo-vocabulario.xlsx){.btn .btn-outline-primary download="H4_catalogo-vocabulario.xlsx"}
+También:
 
-**Para probarla.** Un archivo con datos ficticios para ver cómo funciona la aplicación antes de usar sus propios datos.
+- **Para probarla:** [datos de ejemplo (.csv)](descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv){download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv"}, ficticios, para ver cómo funciona antes de usar sus datos.
+- **Para usarla en RStudio:** [app.R](descargas/app.R){download="app.R"} y el [Catálogo (.xlsx)](descargas/H4_catalogo-vocabulario.xlsx){download="H4_catalogo-vocabulario.xlsx"}.
+- **Opcional:** [leer el código en R](descargas/codigo-R_calculo-indicadores-sinGAMM.html){target="_blank"}, paso a paso y comentado, para quien quiera revisar cómo se hacen los cálculos.
 
-[Descargar datos de ejemplo (.csv)](descargas/ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv){.btn .btn-outline-secondary download="ejemplo_ficticio_SLE-01_parque_nacional_isla_coco.csv"}
+::: {.callout-note collapse="true"}
+## Cómo usarla en RStudio
 
-**Opcional: el código en R.** Para quien quiera revisar cómo se hacen los cálculos, paso a paso y comentado.
-
-[Leer el código en R](descargas/codigo-R_calculo-indicadores-sinGAMM.html){.btn .btn-outline-secondary target="_blank"}
+Descargue app.R y el Catálogo, y guárdelos en una misma carpeta. Luego abra app.R en RStudio y haga clic en "Run App".
+:::
 
 ## Herramienta 4 · Catálogo de vocabulario {#sec-h4}
 
 Los nombres aceptados de especies, indicadores (con su código corto por especie, ej. SLE-01, y sus parámetros metodológicos), áreas de estudio y medidas de dispersión. Use siempre la columna id de cada hoja: es el nombre exacto que reconoce Marine Manager.
 
-[Descargar Excel](descargas/H4_catalogo-vocabulario.xlsx){.btn .btn-outline-primary download="H4_catalogo-vocabulario.xlsx"}
+[Descargar Excel](descargas/H4_catalogo-vocabulario.xlsx){.btn .btn-primary download="H4_catalogo-vocabulario.xlsx"}
 
 ## Manual y presentación
 
 Para leer sin conexión o imprimir.
 
-[Manual en Word](descargas/Manual_proveedores_datos.docx){.btn .btn-outline-primary download="Manual_proveedores_datos.docx"} [Presentación en PDF](descargas/presentacion-kit.pdf){.btn .btn-outline-primary download="presentacion-kit.pdf"} [Presentación en PowerPoint](descargas/presentacion-kit.pptx){.btn .btn-outline-primary download="presentacion-kit.pptx"}
+[Manual en Word](descargas/Manual_proveedores_datos.docx){.btn .btn-outline-primary download="Manual_proveedores_datos.docx"}
+
+También: la presentación del kit en [PDF](descargas/presentacion-kit.pdf){download="presentacion-kit.pdf"} o en [PowerPoint](descargas/presentacion-kit.pptx){download="presentacion-kit.pptx"}
