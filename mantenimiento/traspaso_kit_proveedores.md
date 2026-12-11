@@ -64,19 +64,4 @@ Kit para proveedores de datos del Plan Regional de Monitoreo de Especies Priorit
 
 ## 5. Pendientes
 
-Desde diciembre de 2026 los pendientes se siguen en los **Issues** del repositorio. Esta lista es la que se pasa a Issues; una vez creados, se puede borrar esta sección.
-
-- **Decidir:** varios propietarios del dato en una misma línea (indicador): escuchar la solución que propone el ingeniero de la plataforma.
-- **Decidir:** formato de archivo para indicadores de recaptura (reavistamientos, foto-identificación, tasas de crecimiento) y si la app puede leerlos.
-- **Decidir:** valor directo anual y `analysis`: aplicar AVP y modelo estadístico también a los indicadores de pesca de "valor directo anual" (por definir con expertos).
-- **Decidir:** modelo estadístico de tendencia (fase 2): tipo de modelo por indicador (GAM, GAMM u otro), con el equipo y un estadístico. Propuesta en el documento "Árbol de decisión…" y en el indicators master (columnas AF–AM, hoja 06). La estructura de datos ya lo permite; la app y el código solo calculan el AVP.
-- **Decidir:** fecha en los datos crudos: ¿siempre día, mes y año en columnas separadas, o puede haber una sola columna de fecha? ¿Para qué se usa la fecha además del año?
-- **Decidir:** parámetros de los indicadores y especies nuevos del catálogo, para agregarlos a `indicator_species` y a la Referencia, parte 2.
-- **Sitio:** agregar el logo de Global Fishing Watch y el enlace a Marine Manager cuando el portal esté listo.
-- **Plataforma:** avisar a los ingenieros que en su vocabulario los ids `"etp "` y `" monte_submarino_paramount"` traen espacios.
-- **Manual:** términos de uso: el correo es interno ("escriba a MigraMar y le pondremos en contacto"); la plataforma permitirá descargar el gráfico con créditos (redactarlo sin asustar al proveedor).
-- **Presentación:** la diapositiva 4 aún muestra miniaturas del Manual anterior (detalle menor).
-- **Guía interna:** revisar que la Fig. 2 (recorrido de un cambio) muestre el orden actual (commit antes de generar).
-- **App (no prioritario):** filtros opcionales de datos (especie, fechas o sitios dentro de un archivo), con advertencias sobre sitios y épocas centinela y sobre datos bien depurados.
-- **Limpieza del repo:** borrar las copias viejas `codigo/` y `scripts/actualizar_app.R`.
-- **Código (más adelante):** posible archivo de funciones compartidas entre la app y el código de ejemplo.
+Los pendientes se siguen en los **Issues** del repositorio (desde el 11 de diciembre de 2026).
