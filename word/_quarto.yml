@@ -3,6 +3,10 @@
 # (la carpeta conserva el nombre "word" para no cambiar el comando).
 project:
   output-dir: ../descargas
+  # Solo estos dos documentos (así no se convierte nada más de esta carpeta, como word/fuentes/LEAME.md)
+  render:
+    - Manual_proveedores_datos.qmd
+    - H1_referencia-metodologica.qmd
 
 # Dirección del sitio publicado: los enlaces del PDF apuntan aquí
 sitio: "https://datamanagement-mgrmr.github.io/pet-proveedores-datos/"

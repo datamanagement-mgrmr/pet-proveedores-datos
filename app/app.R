@@ -1,6 +1,7 @@
 # =============================================================================
 # Herramienta 3 · Aplicación de cálculo de indicadores con AVP
 # Plan Regional de Monitoreo de Especies Prioritarias del PET · MigraMar
+# Versión del 11 de diciembre de 2026 (cámbiela también en version_app, abajo)
 #
 # Misma lógica que el código de R (sin modelo estadístico de tendencia), presentada como una
 # aplicación donde el usuario solo sube su archivo, rellena espacios y elige
@@ -23,6 +24,7 @@
 # =============================================================================
 
 # 1. Paquetes y opciones -------------------------------------------------------
+version_app <- "11 de diciembre de 2026"  # se muestra al pie de la aplicación
 paquetes <- c("shiny", "bslib", "ggplot2", "dplyr", "tidyr", "readxl")
 faltantes <- paquetes[!(paquetes %in% installed.packages()[, "Package"])]
 if (length(faltantes) > 0) install.packages(faltantes)
@@ -459,6 +461,7 @@ ui <- page_navbar(
   id = "pasos",
   theme = bs_theme(version = 5, primary = "#0b4f6c",
                    base_font = font_collection("Segoe UI", "system-ui", "Roboto", "Arial", "sans-serif")),
+  footer = div(class = "text-muted small text-center py-3", paste("Versión del", version_app)),
   header = tags$style(HTML("
     .paso-intro { max-width: 1250px; }
     .msj-ok { color: #2e7d5b; } .msj-aviso { color: #a35d00; } .msj-error { color: #b3261e; font-weight: 600; }
