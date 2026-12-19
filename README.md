@@ -47,7 +47,7 @@ Abra `pet-proveedores-datos.Rproj` en RStudio y siga solo los pasos que apliquen
 6.  **Siempre al final:** genere el sitio con `quarto render`.
 7.  **Publique:** en GitHub Desktop escriba un resumen del cambio, haga clic en *Commit to main* y luego en *Push origin*. El sitio se actualiza en 1–2 minutos.
 
-La guía interna (Word) explica cada paso con detalle, qué revisar para que todo quede alineado y cómo llevar los pendientes con *Issues*.
+La guía interna (Word, en el repositorio privado del equipo) explica cada paso con detalle, qué revisar para que todo quede alineado y cómo llevar los pendientes con *Issues*.
 
 ## Primera vez
 
